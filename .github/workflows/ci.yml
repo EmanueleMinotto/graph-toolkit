@@ -62,7 +62,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo run build
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         id: playwright
         with:
           path: ~/.cache/ms-playwright
