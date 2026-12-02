@@ -33,7 +33,7 @@ jobs:
       - run: pnpm turbo run typecheck test build
       - run: pnpm -r --filter "./packages/*" --filter "!@graph-sdk/test-utils" exec publint
       - run: pnpm -r --filter "./packages/*" --filter "!@graph-sdk/test-utils" exec attw --pack .
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: coverage
           path: packages/*/coverage
@@ -94,7 +94,7 @@ jobs:
       - run: pnpm --filter @graph-sdk/web exec playwright test --project=chromium e2e/visual.spec.ts
         env:
           VISUAL: '1'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: visual-baselines
