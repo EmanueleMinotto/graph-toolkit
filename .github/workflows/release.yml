@@ -36,7 +36,7 @@ jobs:
       # Opens (or updates) a "Version packages" pull request from the pending changesets; when that
       # pull request is merged it publishes the new versions to npm with provenance.
       - if: env.HAS_NPM_TOKEN == 'true'
-        uses: changesets/action@v1
+        uses: changesets/action@v2
         with:
           version: pnpm version-packages
           publish: pnpm changeset publish
