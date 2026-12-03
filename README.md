@@ -47,10 +47,11 @@ toDot(graph);
 
 ## Apps
 
-| App                                  | Purpose                                                     |
-| ------------------------------------ | ----------------------------------------------------------- |
-| [`apps/web`](apps/web)               | React + Mantine explorer: generate, import, edit, analyze   |
-| [`apps/benchmarks`](apps/benchmarks) | Performance budget tests and on-demand benchmarks (private) |
+| App                                  | Purpose                                                                         |
+| ------------------------------------ | ------------------------------------------------------------------------------- |
+| [`apps/web`](apps/web)               | React + Mantine explorer: generate, import, edit, analyze                       |
+| [`apps/benchmarks`](apps/benchmarks) | Performance budget tests and on-demand benchmarks (private)                     |
+| [`apps/cookbook`](apps/cookbook)     | Runnable recipes (shortest route, task order, TSP, ...), tested in CI (private) |
 
 ## Documentation
 

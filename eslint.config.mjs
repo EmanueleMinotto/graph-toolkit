@@ -223,6 +223,11 @@ export default tseslint.config(
     },
   },
   {
+    // Recipes read like documentation: sample data lives inline.
+    files: ['apps/cookbook/**/*.ts'],
+    rules: { 'no-magic-numbers': 'off' },
+  },
+  {
     files: ['**/*.config.{ts,mjs}', '**/*.config.base.mjs'],
     rules: {
       'max-lines': 'off',

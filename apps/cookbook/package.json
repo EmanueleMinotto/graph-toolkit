@@ -1,0 +1,17 @@
+{
+  "name": "@graph-sdk/cookbook",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Runnable recipes for graph-toolkit, checked by tests so they cannot go stale",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "graph-toolkit": "workspace:*"
+  }
+}
