@@ -17,6 +17,8 @@ toJson(graph); // { directed, vertices, edges }
 | Format        | Export           | Import                                   | Notes                                                                                                                     |
 | ------------- | ---------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | JSON          | `toJson`         | `fromJson`                               | Validated; keeps isolated vertices, order and vertex/edge attributes.                                                     |
+| Cytoscape.js  | `toCytoscape`    | `fromCytoscape(text, { isDirected })`    | `{ data: { directed }, elements: { nodes, edges } }`; weights and scalar attributes; flat-array `elements` not read.      |
+| Node-link     | `toNodeLink`     | `fromNodeLink`                           | NetworkX / d3 JSON: writes `links`, reads `links` or `edges`; ids may be numbers; edges need declared nodes.              |
 | Edge list/CSV | `toEdgeList`     | `fromEdgeList(text, { isDirected })`     | `source target [weight]`, `#` comments. No isolated vertices. Streaming: `toEdgeListLines`, `fromEdgeListStream(chunks)`. |
 | DOT           | `toDot`          | `fromDot`                                | Nodes, edges, chains, `weight`; no subgraphs/ports.                                                                       |
 | GraphML       | `toGraphMl`      | `fromGraphMl`                            | `weight` as `<data>` on edges; flat structure only.                                                                       |

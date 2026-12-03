@@ -1,5 +1,6 @@
 import {
   fromAdjacencyCsv,
+  fromCytoscape,
   fromDimacs,
   fromDot,
   fromEdgeList,
@@ -9,12 +10,14 @@ import {
   fromGraphMl,
   fromJson,
   fromMermaid,
+  fromNodeLink,
   fromPajek,
   fromSparse6,
   pruferCode,
   treeFromPruferCode,
   vertexId,
   toAdjacencyCsv,
+  toCytoscape,
   toDimacs,
   toDot,
   toEdgeList,
@@ -24,6 +27,7 @@ import {
   toGraphMl,
   toJson,
   toMermaid,
+  toNodeLink,
   toPajek,
   toSparse6,
   type Graph,
@@ -42,6 +46,8 @@ export type Format =
   | 'dimacs'
   | 'adjacency-csv'
   | 'mermaid'
+  | 'cytoscape'
+  | 'node-link'
   | 'prufer';
 
 export const FORMATS: readonly Format[] = [
@@ -57,6 +63,8 @@ export const FORMATS: readonly Format[] = [
   'dimacs',
   'adjacency-csv',
   'mermaid',
+  'cytoscape',
+  'node-link',
   'prufer',
 ];
 
@@ -87,6 +95,9 @@ const importers: Readonly<Record<Format, (text: string, isDirected: boolean) => 
   dimacs: (text) => fromDimacs(text),
   'adjacency-csv': (text, isDirected) => fromAdjacencyCsv(text, { isDirected }),
   mermaid: (text) => fromMermaid(text),
+  // Like JSON, these documents carry their own direction.
+  cytoscape: (text) => fromCytoscape(text),
+  'node-link': (text) => fromNodeLink(text),
   prufer: (text) => fromPrufer(text),
 };
 
@@ -103,6 +114,8 @@ const exporters: Readonly<Record<Format, (graph: Graph) => string>> = {
   dimacs: (graph) => toDimacs(graph),
   'adjacency-csv': (graph) => toAdjacencyCsv(graph),
   mermaid: (graph) => toMermaid(graph),
+  cytoscape: (graph) => toCytoscape(graph),
+  'node-link': (graph) => toNodeLink(graph),
   prufer: (graph) => pruferCode(graph).join(' '),
 };
 
@@ -124,11 +137,18 @@ const EXTENSIONS: Readonly<Record<Format, string>> = {
   dimacs: 'dimacs',
   'adjacency-csv': 'csv',
   mermaid: 'mmd',
+  cytoscape: 'cyjs',
+  'node-link': 'node-link.json',
   prufer: 'prufer',
 };
 
 export const fileName = (format: Format): string => `graph.${EXTENSIONS[format]}`;
 
-/** Guesses the format from a file name; `.txt` is the edge list, `.csv` the adjacency matrix. */
+/**
+ * Guesses the format from a file name; `.txt` is the edge list, `.csv` the adjacency matrix. The
+ * longest matching extension wins, so `.node-link.json` is not read as plain JSON.
+ */
 export const formatFromFileName = (name: string): Format | undefined =>
-  FORMATS.find((format) => name.toLowerCase().endsWith(`.${EXTENSIONS[format]}`));
+  FORMATS.filter((format) => name.toLowerCase().endsWith(`.${EXTENSIONS[format]}`)).toSorted(
+    (left, right) => EXTENSIONS[right].length - EXTENSIONS[left].length,
+  )[0];

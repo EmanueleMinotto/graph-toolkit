@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   fromAdjacencyCsv,
   fromBinary,
+  fromCytoscape,
   fromDimacs,
   fromDot,
   fromEdgeList,
@@ -13,11 +14,13 @@ import {
   fromGraph6,
   fromGraphMl,
   fromJson,
+  fromNodeLink,
   fromPajek,
   fromSparse6,
   ParseError,
   toAdjacencyCsv,
   toBinary,
+  toCytoscape,
   toDimacs,
   toDot,
   toEdgeList,
@@ -26,6 +29,7 @@ import {
   toGraph6,
   toGraphMl,
   toJson,
+  toNodeLink,
   toPajek,
   toSparse6,
 } from './index.js';
@@ -60,6 +64,8 @@ const indexShape = (graph: Graph) => ({
 
 const lossless = [
   format('json', toJson, fromJson),
+  format('cytoscape', toCytoscape, (text: string) => fromCytoscape(text)),
+  format('node-link', toNodeLink, fromNodeLink),
   format('graphml', toGraphMl, fromGraphMl),
   format('gexf', toGexf, fromGexf),
   format('binary', toBinary, fromBinary),
@@ -336,6 +342,8 @@ describe('io properties', () => {
   describe('parsers only ever fail with ParseError', () => {
     const parsers: readonly (readonly [string, (text: string) => Graph])[] = [
       ['json', fromJson],
+      ['cytoscape', (text) => fromCytoscape(text)],
+      ['node-link', fromNodeLink],
       ['graphml', fromGraphMl],
       ['gexf', fromGexf],
       ['dot', fromDot],

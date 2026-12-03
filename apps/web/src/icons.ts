@@ -55,6 +55,8 @@ export const FORMAT_ICONS: Readonly<Record<string, Icon>> = {
   dimacs: IconTable,
   'adjacency-csv': IconTable,
   mermaid: IconVectorBezier2,
+  cytoscape: IconBraces,
+  'node-link': IconBraces,
   prufer: IconNumbers,
 };
 

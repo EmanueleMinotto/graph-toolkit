@@ -29,6 +29,8 @@ const FORMAT_LABELS: Readonly<Record<Format, string>> = {
   dimacs: 'DIMACS',
   'adjacency-csv': 'Adjacency CSV',
   mermaid: 'Mermaid',
+  cytoscape: 'Cytoscape.js',
+  'node-link': 'Node-link (NetworkX)',
   prufer: 'Prüfer code',
 };
 
