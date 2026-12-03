@@ -1,5 +1,11 @@
 # @graph-sdk/paths
 
+## 0.2.0
+
+### Minor Changes
+
+- 66568bc: Add `travelingSalesman` (exact, Held–Karp, up to 18 vertices) and `approximateTravelingSalesman` (nearest neighbour and 2-opt, any size), with the `TspTour` type.
+
 ## 0.1.2
 
 ### Patch Changes

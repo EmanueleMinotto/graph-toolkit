@@ -1,5 +1,16 @@
 # @graph-sdk/cli
 
+## 0.2.0
+
+### Minor Changes
+
+- b6edf36: Add `toCytoscape`/`fromCytoscape` (Cytoscape.js JSON) and `toNodeLink`/`fromNodeLink` (NetworkX and d3 node-link JSON) to `@graph-sdk/io`; the CLI converts them as `cytoscape` and `nodelink`.
+
+### Patch Changes
+
+- Updated dependencies [b6edf36]
+  - @graph-sdk/io@0.3.0
+
 ## 0.1.1
 
 ### Patch Changes

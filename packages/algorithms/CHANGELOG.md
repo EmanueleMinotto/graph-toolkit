@@ -1,5 +1,11 @@
 # @graph-sdk/algorithms
 
+## 0.3.0
+
+### Minor Changes
+
+- 0e701ac: Add `hits`: Kleinberg's hub and authority scores by power iteration, with `HitsOptions` and `HitsScores`.
+
 ## 0.2.1
 
 ### Patch Changes
