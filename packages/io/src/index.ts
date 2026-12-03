@@ -1,5 +1,6 @@
 export { fromAdjacencyCsv, toAdjacencyCsv, type AdjacencyCsvOptions } from './adjacency-csv.js';
 export { fromBinary, toBinary } from './binary.js';
+export { fromCytoscape, toCytoscape, type CytoscapeOptions } from './cytoscape.js';
 export { fromDimacs, toDimacs } from './dimacs.js';
 export { fromDot, toDot } from './dot.js';
 export { fromEdgeList, toEdgeList, type EdgeListOptions } from './edge-list.js';
@@ -10,6 +11,7 @@ export { fromGml, toGml } from './gml.js';
 export { fromGraph6, toGraph6 } from './graph6.js';
 export { fromGraphMl, toGraphMl } from './graphml.js';
 export { fromJson, toJson } from './json.js';
+export { fromNodeLink, toNodeLink } from './node-link.js';
 export { fromPajek, toPajek } from './pajek.js';
 export { fromSparse6, toSparse6 } from './sparse6.js';
 export { fromMermaid } from './mermaid-import.js';

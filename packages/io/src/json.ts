@@ -1,6 +1,7 @@
 import { type Attributes, type Graph } from '@graph-sdk/core';
 import { ParseError } from './errors.js';
 import { assembleGraph, type ParsedEdge } from './internal/assemble.js';
+import { isRecord, parseJson } from './internal/json-guards.js';
 
 interface JsonEdge {
   readonly source: string;
@@ -40,9 +41,6 @@ export function toJson(graph: Graph): string {
   return JSON.stringify(document);
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
 const isOptionalNumber = (value: unknown): boolean =>
   value === undefined || typeof value === 'number';
 
@@ -81,14 +79,6 @@ const hasStructure = (value: Record<string, unknown>): boolean =>
 
 const isGraphDocument = (value: unknown): value is JsonGraph =>
   isRecord(value) && hasStructure(value) && isVertexAttributes(value['vertexAttributes']);
-
-function parseJson(text: string): unknown {
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw new ParseError('Invalid JSON');
-  }
-}
 
 function parseDocument(text: string): JsonGraph {
   const value = parseJson(text);
