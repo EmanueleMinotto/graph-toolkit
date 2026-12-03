@@ -151,6 +151,9 @@ describe('generation options and file formats', () => {
     expect(fileName('mermaid')).toBe('graph.mmd');
     expect(formatFromFileName('NOTES.GRAPHML')).toBe('graphml');
     expect(formatFromFileName('image.png')).toBeUndefined();
+    expect(formatFromFileName('data.json')).toBe('json');
+    expect(formatFromFileName('graph.node-link.json')).toBe('node-link');
+    expect(formatFromFileName('graph.cyjs')).toBe('cytoscape');
   });
 });
 

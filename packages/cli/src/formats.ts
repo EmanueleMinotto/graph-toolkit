@@ -1,6 +1,7 @@
 import type { Graph } from '@graph-sdk/core';
 import {
   fromAdjacencyCsv,
+  fromCytoscape,
   fromDimacs,
   fromDot,
   fromEdgeList,
@@ -10,9 +11,11 @@ import {
   fromGraphMl,
   fromJson,
   fromMermaid,
+  fromNodeLink,
   fromPajek,
   fromSparse6,
   toAdjacencyCsv,
+  toCytoscape,
   toDimacs,
   toDot,
   toEdgeList,
@@ -22,6 +25,7 @@ import {
   toGraphMl,
   toJson,
   toMermaid,
+  toNodeLink,
   toPajek,
   toSparse6,
 } from '@graph-sdk/io';
@@ -45,4 +49,6 @@ export const FORMATS: Readonly<Record<string, Format>> = {
   pajek: { read: fromPajek, write: toPajek },
   dimacs: { read: fromDimacs, write: toDimacs },
   mermaid: { read: fromMermaid, write: toMermaid },
+  cytoscape: { read: (text) => fromCytoscape(text), write: toCytoscape },
+  nodelink: { read: fromNodeLink, write: toNodeLink },
 };
