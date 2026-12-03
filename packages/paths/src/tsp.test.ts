@@ -79,6 +79,9 @@ describe('travelingSalesman', () => {
 
   it('respects the direction of the edges', () => {
     const graph = new GraphBuilder({ directed: true })
+      .addVertex(a)
+      .addVertex(b)
+      .addVertex(c)
       .addEdge(a, b, { weight: 1 })
       .addEdge(b, c, { weight: 2 })
       .addEdge(c, a, { weight: 3 })
@@ -92,6 +95,9 @@ describe('travelingSalesman', () => {
 
   it('uses the cheapest of parallel edges and ignores self-loops', () => {
     const graph = new GraphBuilder({ allowParallelEdges: true })
+      .addVertex(a)
+      .addVertex(b)
+      .addVertex(c)
       .addEdge(a, b, { weight: 5 })
       .addEdge(a, b, { weight: 2 })
       .addEdge(b, c, { weight: 1 })
