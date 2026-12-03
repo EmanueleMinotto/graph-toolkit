@@ -29,7 +29,7 @@ function step(csr: Csr, ranks: Float64Array, damping: number): Float64Array {
   return next.map((value) => value + base);
 }
 
-function distance(left: Float64Array, right: Float64Array): number {
+export function distance(left: Float64Array, right: Float64Array): number {
   return left.reduce((total, value, index) => total + Math.abs(value - right[index]!), 0);
 }
 
