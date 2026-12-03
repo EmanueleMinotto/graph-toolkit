@@ -54,7 +54,7 @@ export function hitsKernel(csr: Csr, count: number, options: HitsKernelOptions):
     return { hubs: uniform, authorities: uniform };
   }
 
-  let hubs = uniform;
+  let hubs: Float64Array = uniform;
 
   for (let iteration = 0; iteration < options.maxIterations; iteration++) {
     const authorities = normalized(authoritiesOf(csr, hubs));
