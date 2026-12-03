@@ -36,11 +36,13 @@ hasCycle(graph); // false
 
 Unreachable distances are `Infinity`; `pathTo` returns `undefined`. In undirected graphs a negative edge is a negative cycle. ### More
 
-| Function                                       | Notes                                                                  | Complexity                          |
-| ---------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------- |
-| `aStar(g, { source, target, heuristic })`      | Consistent, admissible heuristic; `{ distance, path }` or `undefined`. | $O((V + E) \log V)$                 |
-| `kShortestPaths(g, { source, target, count })` | Yen; loopless paths, cheapest first.                                   | $O(k \cdot V \cdot (V + E) \log V)$ |
-| `eulerianTrail(g)`                             | Hierholzer; circuit or open trail, directed or not.                    | $O(V + E)$                          |
-| `hamiltonianPath(g)`, `hamiltonianCycle(g)`    | Backtracking, exponential: keep V small.                               | $O(V!)$ worst case                  |
+| Function                                       | Notes                                                                                                 | Complexity                          |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `aStar(g, { source, target, heuristic })`      | Consistent, admissible heuristic; `{ distance, path }` or `undefined`.                                | $O((V + E) \log V)$                 |
+| `kShortestPaths(g, { source, target, count })` | Yen; loopless paths, cheapest first.                                                                  | $O(k \cdot V \cdot (V + E) \log V)$ |
+| `eulerianTrail(g)`                             | Hierholzer; circuit or open trail, directed or not.                                                   | $O(V + E)$                          |
+| `hamiltonianPath(g)`, `hamiltonianCycle(g)`    | Backtracking, exponential: keep V small.                                                              | $O(V!)$ worst case                  |
+| `travelingSalesman(g, { signal? })`            | Exact Held–Karp, 3 to 18 vertices, directed or not, any weights; `{ vertices, cost }` or `undefined`. | $O(2^V \cdot V^2)$                  |
+| `approximateTravelingSalesman(g)`              | Nearest neighbour + 2-opt on an undirected complete graph; deterministic, not optimal.                | $O(V^2)$ per pass                   |
 
 Both Hamiltonian searches accept `{ signal }` to cancel long runs.

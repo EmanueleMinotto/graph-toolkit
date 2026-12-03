@@ -12,3 +12,4 @@ export {
 export { aStar, type AStarRequest, type PathResult } from './astar.js';
 export { kShortestPaths, type KShortestRequest } from './k-shortest.js';
 export { eulerianTrail, hamiltonianCycle, hamiltonianPath } from './trails.js';
+export { approximateTravelingSalesman, travelingSalesman, type TspTour } from './tsp.js';
