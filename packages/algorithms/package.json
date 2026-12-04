@@ -1,6 +1,6 @@
 {
   "name": "@graph-sdk/algorithms",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Maximum flow and PageRank",
   "license": "MIT",
   "repository": {

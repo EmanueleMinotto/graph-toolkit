@@ -1,5 +1,15 @@
 # graph-toolkit
 
+## 0.3.3
+
+### Patch Changes
+
+- Updated dependencies [0cb294f]
+- Updated dependencies [29eba76]
+- Updated dependencies [eea4eed]
+  - @graph-sdk/algorithms@0.4.0
+  - @graph-sdk/paths@0.3.0
+
 ## 0.3.2
 
 ### Patch Changes

@@ -1,5 +1,15 @@
 # @graph-sdk/paths
 
+## 0.3.0
+
+### Minor Changes
+
+- 29eba76: Add `{ maxSteps }` and `{ deadline }` to `hamiltonianCycle` and `hamiltonianPath`: synchronous budgets that do not need the event loop, throwing a `GraphError` when exceeded. Document that a timer-based `signal` cannot interrupt a synchronous call.
+
+### Patch Changes
+
+- eea4eed: Speed up `hamiltonianCycle` and `hamiltonianPath`: reject graphs that fail cheap necessary conditions (degrees, connectivity, bipartite balance) and prune branches that strand an unvisited vertex.
+
 ## 0.2.0
 
 ### Minor Changes
