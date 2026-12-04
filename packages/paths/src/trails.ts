@@ -35,7 +35,7 @@ export function hamiltonianPath(
   graph: Graph,
   options: AbortOptions = {},
 ): readonly VertexId[] | undefined {
-  const mode = { mustClose: false, signal: options.signal };
+  const mode = { mustClose: false, directed: graph.directed, signal: options.signal };
 
   return named(graph, hamiltonian(graph.csr, graph.vertexCount, mode));
 }
@@ -46,7 +46,7 @@ export function hamiltonianCycle(
   options: AbortOptions = {},
 ): readonly VertexId[] | undefined {
   const minimumSize = 3;
-  const mode = { mustClose: true, signal: options.signal };
+  const mode = { mustClose: true, directed: graph.directed, signal: options.signal };
 
   return graph.vertexCount < minimumSize
     ? undefined
