@@ -1,6 +1,6 @@
 import type { AbortOptions, Graph, VertexId } from '@graph-sdk/core';
 import { hierholzer, trailStart, type EulerInput } from './internal/euler.js';
-import { hamiltonian } from './internal/hamilton.js';
+import { hamiltonian, type Limits } from './internal/hamilton.js';
 
 function eulerInput(graph: Graph): EulerInput {
   return {
@@ -25,6 +25,9 @@ export function eulerianTrail(graph: Graph): readonly VertexId[] | undefined {
   return isComplete ? trail.map((index) => graph.vertexAt(index)) : undefined;
 }
 
+/** `signal` plus synchronous limits (a timer-based signal never fires during a synchronous call). */
+export interface HamiltonianOptions extends AbortOptions, Limits {}
+
 const named = (
   graph: Graph,
   path: readonly number[] | undefined,
@@ -33,9 +36,13 @@ const named = (
 /** Path visiting every vertex once (backtracking, exponential; keep V small). */
 export function hamiltonianPath(
   graph: Graph,
-  options: AbortOptions = {},
+  options: HamiltonianOptions = {},
 ): readonly VertexId[] | undefined {
-  const mode = { mustClose: false, directed: graph.directed, signal: options.signal };
+  const mode = {
+    mustClose: false,
+    directed: graph.directed,
+    ...options,
+  };
 
   return named(graph, hamiltonian(graph.csr, graph.vertexCount, mode));
 }
@@ -43,10 +50,14 @@ export function hamiltonianPath(
 /** Cycle visiting every vertex once, returned without repeating the start; needs V ≥ 3. */
 export function hamiltonianCycle(
   graph: Graph,
-  options: AbortOptions = {},
+  options: HamiltonianOptions = {},
 ): readonly VertexId[] | undefined {
   const minimumSize = 3;
-  const mode = { mustClose: true, directed: graph.directed, signal: options.signal };
+  const mode = {
+    mustClose: true,
+    directed: graph.directed,
+    ...options,
+  };
 
   return graph.vertexCount < minimumSize
     ? undefined

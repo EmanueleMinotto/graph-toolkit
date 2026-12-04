@@ -45,4 +45,4 @@ Unreachable distances are `Infinity`; `pathTo` returns `undefined`. In undirecte
 | `travelingSalesman(g, { signal? })`            | Exact Held–Karp, 3 to 18 vertices, directed or not, any weights; `{ vertices, cost }` or `undefined`. | $O(2^V \cdot V^2)$                  |
 | `approximateTravelingSalesman(g)`              | Nearest neighbour + 2-opt on an undirected complete graph; deterministic, not optimal.                | $O(V^2)$ per pass                   |
 
-Both Hamiltonian searches accept `{ signal }` to cancel long runs.
+Both Hamiltonian searches accept `{ signal }`, but a timer-based signal (`AbortSignal.timeout`, `setTimeout`) never fires during a synchronous call: it only helps when already aborted or aborted from another thread. For a time or work bound, pass `{ maxSteps }` (search nodes) and/or `{ deadline }` (an absolute `Date.now()` timestamp); the search throws a `GraphError` when exceeded.
