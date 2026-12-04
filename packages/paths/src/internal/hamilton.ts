@@ -1,4 +1,32 @@
-import type { AbortSignalLike, Csr } from '@graph-sdk/core';
+import { GraphError, type AbortOptions, type AbortSignalLike, type Csr } from '@graph-sdk/core';
+
+/** Synchronous limits, checked without the event loop. */
+export interface Limits {
+  /** Maximum number of search nodes to expand. */
+  readonly maxSteps?: number | undefined;
+  /** Absolute `Date.now()` timestamp after which the search gives up. */
+  readonly deadline?: number | undefined;
+}
+
+interface Budget extends Limits {
+  steps: number;
+}
+
+const CLOCK_INTERVAL = 1024;
+
+function spend(budget: Budget): void {
+  budget.steps++;
+
+  const overSteps = budget.maxSteps !== undefined && budget.steps > budget.maxSteps;
+  const overTime =
+    budget.deadline !== undefined &&
+    budget.steps % CLOCK_INTERVAL === 0 &&
+    Date.now() > budget.deadline;
+
+  if (overSteps || overTime) {
+    throw new GraphError('Hamiltonian search budget exhausted');
+  }
+}
 
 interface Search {
   readonly csr: Csr;
@@ -6,6 +34,7 @@ interface Search {
   readonly path: number[];
   readonly mustClose: boolean;
   readonly signal: AbortSignalLike | undefined;
+  readonly budget: Budget;
 }
 
 function step(search: Search): boolean {
@@ -69,15 +98,15 @@ function hasExit(search: Search, vertex: number): boolean {
 
 function extend(search: Search): boolean {
   search.signal?.throwIfAborted();
+  spend(search.budget);
 
   return !isDoomed(search) && step(search);
 }
 
 /** Backtracking, exponential in V. Returns a Hamiltonian path (or cycle) as indices. */
-export interface Mode {
+export interface Mode extends Limits, AbortOptions {
   readonly mustClose: boolean;
   readonly directed: boolean;
-  readonly signal: AbortSignalLike | undefined;
 }
 
 function hasDegrees(csr: Csr, vertexCount: number, minimum: number): boolean {
@@ -144,11 +173,13 @@ function isBalanced(csr: Csr, vertexCount: number, mustClose: boolean): boolean 
 }
 
 export function hamiltonian(csr: Csr, vertexCount: number, mode: Mode): number[] | undefined {
-  const { mustClose, signal } = mode;
+  const { mustClose, signal, maxSteps, deadline } = mode;
 
   if (vertexCount > 0 && !isFeasible(csr, vertexCount, mode)) {
     return undefined;
   }
+
+  const budget: Budget = { steps: 0, maxSteps, deadline };
 
   const starts = mustClose ? [0] : Array.from({ length: vertexCount }, (_, vertex) => vertex);
 
@@ -156,7 +187,7 @@ export function hamiltonian(csr: Csr, vertexCount: number, mode: Mode): number[]
     const visited = new Uint8Array(vertexCount);
 
     visited[start] = 1;
-    const search: Search = { csr, visited, path: [start], mustClose, signal };
+    const search: Search = { csr, visited, path: [start], mustClose, signal, budget };
 
     if (extend(search)) {
       return search.path;

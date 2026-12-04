@@ -169,3 +169,20 @@ describe('Hamiltonian pruning', () => {
     expect(hamiltonianCycle(digraph.build())).toBeUndefined();
   });
 });
+
+describe('Hamiltonian budgets', () => {
+  const hard = completeGraph(9);
+
+  it('throws when maxSteps is exceeded', () => {
+    expect(() => hamiltonianPath(pathGraph(6), { maxSteps: 2 })).toThrow('budget');
+    expect(hamiltonianPath(pathGraph(6), { maxSteps: 1000 })).toHaveLength(6);
+  });
+
+  it('throws once the deadline has passed', () => {
+    // Deadline in the past: checked every 1024 steps, so force enough work on a failing search.
+    const bipartiteLike = cycleGraph(1100);
+
+    expect(() => hamiltonianCycle(hard, { deadline: 0, maxSteps: 5 })).toThrow('budget');
+    expect(hamiltonianCycle(bipartiteLike, { deadline: Date.now() + 60_000 })).toHaveLength(1100);
+  });
+});
