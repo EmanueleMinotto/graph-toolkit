@@ -1,5 +1,10 @@
 import { GraphBuilder, vertexId, type Graph } from '@graph-sdk/core';
-import { completeGraph, cycleGraph, pathGraph } from '@graph-sdk/generators';
+import {
+  completeBipartiteGraph,
+  completeGraph,
+  cycleGraph,
+  pathGraph,
+} from '@graph-sdk/generators';
 import { describe, expect, it } from 'vitest';
 import { eulerianTrail, hamiltonianCycle, hamiltonianPath } from './index.js';
 
@@ -110,5 +115,57 @@ describe('hamiltonian', () => {
     expect(hamiltonianCycle(pathGraph(2))).toBeUndefined();
     expect(hamiltonianPath(build(3, [[0, 1, 1]]))).toBeUndefined();
     expect(hamiltonianPath(build(0, []))).toBeUndefined();
+  });
+});
+
+describe('Hamiltonian pruning', () => {
+  it('rejects unbalanced bipartite graphs without searching', () => {
+    const graph = completeBipartiteGraph(8, 9);
+
+    expect(hamiltonianCycle(graph)).toBeUndefined();
+    expect(hamiltonianPath(completeBipartiteGraph(3, 4))).toHaveLength(7);
+    expect(hamiltonianPath(completeBipartiteGraph(3, 5))).toBeUndefined();
+  });
+
+  it('rejects disconnected graphs and cut vertices fast', () => {
+    const bowtie = new GraphBuilder({ directed: false });
+
+    for (const v of 'abcde') {
+      bowtie.addVertex(vertexId(v));
+    }
+
+    for (const [a, b] of [
+      ['a', 'b'],
+      ['b', 'c'],
+      ['c', 'a'],
+      ['c', 'd'],
+      ['d', 'e'],
+      ['e', 'c'],
+    ] as const) {
+      bowtie.addEdge(vertexId(a), vertexId(b));
+    }
+
+    bowtie.addVertex(vertexId('z'));
+    expect(hamiltonianPath(bowtie.build())).toBeUndefined();
+  });
+
+  it('prunes a vertex that can no longer be left', () => {
+    const digraph = new GraphBuilder({ directed: true });
+
+    for (const v of 'abcd') {
+      digraph.addVertex(vertexId(v));
+    }
+
+    for (const [a, b] of [
+      ['a', 'b'],
+      ['b', 'c'],
+      ['c', 'a'],
+      ['a', 'd'],
+      ['d', 'a'],
+    ] as const) {
+      digraph.addEdge(vertexId(a), vertexId(b));
+    }
+
+    expect(hamiltonianCycle(digraph.build())).toBeUndefined();
   });
 });
