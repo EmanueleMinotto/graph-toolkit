@@ -16,6 +16,8 @@ export {
   degreeCentrality,
   type Scores,
 } from './centrality.js';
+export { isKVertexConnected, vertexConnectivity } from './connectivity.js';
+export { independenceNumber, maximumIndependentSet } from './independence.js';
 export { maximalCliques, maximumClique } from './cliques.js';
 export { globalMinCut, type GlobalMinCut } from './global-cut.js';
 export { communities } from './communities.js';

@@ -36,6 +36,8 @@ maximumBipartiteMatching(bipartiteGraph).size;
 | `louvain(g, { resolution?, maxIterations? })`                     | Weighted Louvain with aggregation and a resolution γ; communities are connected.     | $O(E \log V)$ typical                   |
 | `leiden(g, { resolution?, maxIterations? })`                      | Louvain plus a refinement phase (well-connected groups); deterministic.              | $O(E \log V)$ typical                   |
 | `maximalCliques(g)`, `maximumClique(g)`                           | Bron–Kerbosch with pivoting; output can be exponential.                              | exponential                             |
+| `maximumIndependentSet(g)`, `independenceNumber(g)`               | Maximum clique of the complement; undirected, `{ signal }`.                          | exponential                             |
+| `vertexConnectivity(g)`, `isKVertexConnected(g, k)`               | κ(G) by max-flow on the split graph over non-adjacent pairs; directed or not.        | $O(V^2 \cdot V^2 E)$                    |
 | `isPlanar(g)`                                                     | Biconnected blocks + Demoucron–Malgrange–Pertuiset; self-loops ignored.              | $O(V^2)$ per block                      |
 | `minCut(g, s, t)`                                                 | Max-flow min-cut: `{ value, sourceSide, sinkSide, edges }`.                          | $O(V \cdot E^2)$                        |
 | `minCostFlow(g, { source, sink }, { capacity, amount? })`         | Successive shortest paths; weights are per-unit costs.                               | $O(F \cdot V \cdot E)$                  |
