@@ -1,5 +1,11 @@
 # @graph-sdk/algorithms
 
+## 0.4.0
+
+### Minor Changes
+
+- 0cb294f: Add `vertexConnectivity` and `isKVertexConnected` (max-flow on the split graph), and `maximumIndependentSet` and `independenceNumber` (maximum clique of the complement).
+
 ## 0.3.0
 
 ### Minor Changes
