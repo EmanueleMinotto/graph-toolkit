@@ -26,5 +26,9 @@ export function fromAdjacencyCsv(text: string, options: AdjacencyCsvOptions = {}
     throw new ParseError('Adjacency CSV contains a non-numeric cell');
   }
 
+  if (rows.some((row) => row.length !== rows.length)) {
+    throw new ParseError('Adjacency CSV must be a square matrix');
+  }
+
   return graphFromAdjacency(Matrix.fromRows(rows), options);
 }

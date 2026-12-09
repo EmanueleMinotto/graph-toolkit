@@ -308,7 +308,8 @@ describe('io properties', () => {
       }),
       { numRuns: 30 },
     );
-  });
+    // 60-66 vertex graphs are slow on loaded CI runners with coverage on: the default 5s timed out.
+  }, 30_000);
 
   it('adjacency CSV round-trips simple weighted graphs by index', () => {
     fc.assert(

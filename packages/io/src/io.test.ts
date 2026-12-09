@@ -150,5 +150,6 @@ describe('mermaid and adjacency csv', () => {
     expect(toAdjacencyCsv(fromAdjacencyCsv(toAdjacencyCsv(cycle)))).toBe(toAdjacencyCsv(cycle));
     expect(fromAdjacencyCsv('0,1\n0,0', { isDirected: true }).directed).toBe(true);
     expect(() => fromAdjacencyCsv('0,x\nx,0')).toThrow(ParseError);
+    expect(() => fromAdjacencyCsv(',')).toThrow(ParseError);
   });
 });
