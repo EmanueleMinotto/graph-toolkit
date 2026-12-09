@@ -155,6 +155,16 @@ function sequence(graph: Graph, trail: readonly VertexId[] | undefined, label: s
     : { ...highlightPath(graph, trail), summary: `${label} found`, table: numbered(trail) };
 }
 
+function hamiltonianCycleAnalysis(graph: Graph): Highlight {
+  const cycle = hamiltonianCycle(graph);
+  const found = sequence(graph, cycle, 'Hamiltonian cycle');
+
+  // The cycle omits its first vertex at the end: repeat it so the closing edge is drawn.
+  return cycle?.[0] === undefined
+    ? found
+    : { ...found, ...highlightPath(graph, [...cycle, cycle[0]]) };
+}
+
 export const pathAnalyses: Readonly<
   Record<PathKind, (graph: Graph, selection: Selection) => Highlight>
 > = {
@@ -165,5 +175,5 @@ export const pathAnalyses: Readonly<
   'k-shortest': kShortest,
   eulerian: (graph) => sequence(graph, eulerianTrail(graph), 'Eulerian trail'),
   'hamiltonian-path': (graph) => sequence(graph, hamiltonianPath(graph), 'Hamiltonian path'),
-  'hamiltonian-cycle': (graph) => sequence(graph, hamiltonianCycle(graph), 'Hamiltonian cycle'),
+  'hamiltonian-cycle': hamiltonianCycleAnalysis,
 };

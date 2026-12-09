@@ -127,4 +127,8 @@ describe('path analyses', () => {
     expect(analyze('hamiltonian-cycle', cycleGraph(5), none).table).toHaveLength(5);
     expect(analyze('hamiltonian-cycle', pathGraph(4), none).summary).toBe('No Hamiltonian cycle.');
   });
+
+  it('highlights every edge of a Hamiltonian cycle, closing edge included', () => {
+    expect(analyze('hamiltonian-cycle', cycleGraph(5), none).edges.size).toBe(5);
+  });
 });
