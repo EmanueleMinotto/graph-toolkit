@@ -95,8 +95,8 @@ describe('graph6 and sparse6', () => {
     );
 
     expect(() => fromGraph6('')).toThrow('Invalid graph6 header');
-    expect(() => fromGraph6('\u{1}')).toThrow('Invalid graph6 header');
-    expect(() => fromGraph6('\u{7F}')).toThrow('Invalid graph6 header');
+    expect(() => fromGraph6(String.fromCodePoint(1))).toThrow('Invalid graph6 header');
+    expect(() => fromGraph6(String.fromCodePoint(0x7f))).toThrow('Invalid graph6 header');
     expect(() => fromGraph6('~A')).toThrow('Invalid graph6 header');
     expect(() => fromGraph6('C')).toThrow('graph6 body has the wrong length');
   });

@@ -21,7 +21,6 @@ function cheapestIncoming(
   arcs: readonly Linked[],
   root: number,
 ): (Linked | undefined)[] {
-  // eslint-disable-next-line unicorn/no-useless-undefined -- explicit holes-free "none yet" slots
   const best: (Linked | undefined)[] = Array.from({ length: count }, () => undefined);
 
   for (const arc of arcs) {

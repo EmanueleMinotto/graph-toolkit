@@ -76,7 +76,7 @@ describe('graph6', () => {
     loop.addVertex(vertexId('0')).addEdge(vertexId('0'), vertexId('0'));
     expect(() => toGraph6(loop.build())).toThrow(GraphError);
     expect(() => fromGraph6('')).toThrow(ParseError);
-    expect(() => fromGraph6('\u{1}')).toThrow(ParseError);
+    expect(() => fromGraph6(String.fromCodePoint(1))).toThrow(ParseError);
     expect(() => fromGraph6('~??')).toThrow(ParseError);
     // Checked on the codec itself: building a graph this large would only slow the test down.
     expect(() => encodeGraph6(258_048, () => false)).toThrow(GraphError);

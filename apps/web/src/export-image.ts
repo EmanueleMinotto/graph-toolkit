@@ -39,7 +39,7 @@ export function svgMarkup(svg: SVGSVGElement): string {
   background.setAttribute('width', '100%');
   background.setAttribute('height', '100%');
   background.setAttribute('fill', getComputedStyle(document.body).backgroundColor);
-  clone.insertBefore(background, clone.firstChild);
+  clone.prepend(background);
 
   return new XMLSerializer().serializeToString(clone);
 }
