@@ -125,9 +125,7 @@ export const networkAnalyses: Readonly<
   'max-flow': flow((graph, s, t) => maxFlow(graph, s, t), 'Edmonds–Karp'),
   'max-flow-dinic': flow((graph, s, t) => maxFlowDinic(graph, s, t), 'Dinic'),
   matching: (graph) => matching(graph),
-  pagerank: scored('PageRank', (graph, damping) =>
-    pageRank(graph, { damping: damping ?? DEFAULT_DAMPING }),
-  ),
+  pagerank: scored('PageRank', (graph, damping = DEFAULT_DAMPING) => pageRank(graph, { damping })),
   degree: scored('Degree centrality', (graph) => degreeCentrality(graph)),
   closeness: scored('Closeness centrality', (graph) => closenessCentrality(graph)),
   betweenness: scored('Betweenness centrality', (graph) => betweennessCentrality(graph)),

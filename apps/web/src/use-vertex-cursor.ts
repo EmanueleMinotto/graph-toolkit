@@ -33,6 +33,8 @@ export interface VertexCursor {
 export function useVertexCursor(options: CursorOptions): VertexCursor {
   const { isActive, vertices, position, onPick, hit } = options;
   const [cursor, setCursor] = useState<VertexId | undefined>();
+  // False positive: a state value is not a parameter, so a destructuring default would read oddly.
+  // eslint-disable-next-line unicorn/prefer-default-parameters
   const [hovered, setHovered] = useState<VertexId | undefined>();
   const move = (heading: Heading): void => {
     const from = cursor === undefined ? undefined : position(cursor);
@@ -78,5 +80,9 @@ export function useVertexCursor(options: CursorOptions): VertexCursor {
     }
   };
 
-  return { cursor: isActive ? (hovered ?? cursor) : undefined, onPointerMove, onKeyDown };
+  return {
+    cursor: isActive ? (hovered ?? cursor) : undefined,
+    onPointerMove,
+    onKeyDown,
+  };
 }
