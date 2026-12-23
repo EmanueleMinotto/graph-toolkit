@@ -1,6 +1,6 @@
 import { GraphBuilder, GraphError, vertexId, type Graph, type VertexId } from '@graph-sdk/core';
 import { completeGraph, pathGraph, randomGraph } from '@graph-sdk/generators';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { leiden, louvain } from './index.js';
 
@@ -122,8 +122,8 @@ describe.each([
     expect(countOf(detect(graph, { maxIterations: 1 }))).toBeLessThanOrEqual(2);
   });
 
-  it('never does worse than singletons and always returns connected communities', () => {
-    fc.assert(
+  it('never does worse than singletons and always returns connected communities', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 2, max: 25 }), fc.integer(), (count, seed) => {
         const graph = randomGraph(count, { probability: 0.15, seed });
         const groups = detect(graph);

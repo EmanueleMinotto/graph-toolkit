@@ -1,6 +1,6 @@
 import { GraphBuilder, GraphError, vertexId, type Graph } from '@graph-sdk/core';
 import { cycleGraph } from '@graph-sdk/generators';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { globalMinCut } from './index.js';
 
@@ -74,10 +74,10 @@ describe('globalMinCut', () => {
     ).toBe(5);
   });
 
-  it('matches exhaustive search on random graphs', () => {
+  it('matches exhaustive search on random graphs', async () => {
     const edge = fc.tuple(fc.nat(4), fc.nat(4), fc.integer({ min: 0, max: 9 }));
 
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(edge), (list) => {
         const edges = list.filter(([from, to]) => from !== to);
 

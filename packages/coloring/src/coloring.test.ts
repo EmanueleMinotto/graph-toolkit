@@ -1,6 +1,6 @@
 import { GraphBuilder, GraphError, vertexId } from '@graph-sdk/core';
 import { completeGraph, cycleGraph, gridGraph, randomGraph } from '@graph-sdk/generators';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   bipartition,
@@ -46,8 +46,8 @@ describe('coloring', () => {
     expect(() => dsaturColoring(loop.build())).toThrow(GraphError);
   });
 
-  it('always produces proper colorings within Δ+1 colors on random graphs', () => {
-    fc.assert(
+  it('always produces proper colorings within Δ+1 colors on random graphs', async () => {
+    await fc.assert(
       fc.property(fc.nat(1000), fc.double({ min: 0, max: 1, noNaN: true }), (seed, probability) => {
         const graph = randomGraph(12, { probability, seed });
         const maxDegree = Math.max(0, ...graph.vertices().map((id) => graph.degree(id)));
@@ -69,8 +69,8 @@ describe('exactColoring', () => {
     expect(exactColoring(new GraphBuilder().build()).colorCount).toBe(0);
   });
 
-  it('is never worse than DSATUR and always proper', () => {
-    fc.assert(
+  it('is never worse than DSATUR and always proper', async () => {
+    await fc.assert(
       fc.property(fc.nat(500), (seed) => {
         const graph = randomGraph(8, { probability: 0.5, seed });
         const exact = exactColoring(graph);

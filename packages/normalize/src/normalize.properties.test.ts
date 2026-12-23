@@ -6,7 +6,7 @@ import {
   canonical,
   relabel as renamed,
 } from '@graph-sdk/test-utils';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   assertValidGraph,
@@ -131,8 +131,8 @@ const expectedCodes = (graph: Graph, schema: GraphSchema): string[] =>
 
 describe('normalize properties', () => {
   describe('canonicalize', () => {
-    it('is idempotent', () => {
-      fc.assert(
+    it('is idempotent', async () => {
+      await fc.assert(
         fc.property(arbRich, (graph) => {
           expect(ordered(canonicalize(canonicalize(graph)))).toEqual(ordered(canonicalize(graph)));
         }),
@@ -140,8 +140,8 @@ describe('normalize properties', () => {
       );
     });
 
-    it('gives the same graph for every way of writing it down', () => {
-      fc.assert(
+    it('gives the same graph for every way of writing it down', async () => {
+      await fc.assert(
         fc.property(arbRewritten, ([graph, rewritten]) => {
           expect(ordered(canonicalize(rewritten))).toEqual(ordered(canonicalize(graph)));
         }),
@@ -149,8 +149,8 @@ describe('normalize properties', () => {
       );
     });
 
-    it('keeps the content and sorts vertices and edges', () => {
-      fc.assert(
+    it('keeps the content and sorts vertices and edges', async () => {
+      await fc.assert(
         fc.property(arbRich, (graph) => {
           const result = canonicalize(graph);
           const keys = result.edges().map(({ source, target }) => `${source}\0${target}`);
@@ -168,8 +168,8 @@ describe('normalize properties', () => {
   });
 
   describe('relabel and reindex', () => {
-    it('reindex numbers vertices by position, keeping the structure, and is idempotent', () => {
-      fc.assert(
+    it('reindex numbers vertices by position, keeping the structure, and is idempotent', async () => {
+      await fc.assert(
         fc.property(arbRich, (graph) => {
           const result = reindex(graph);
           const position = (id: VertexId): number => graph.indexOf(id);
@@ -191,8 +191,8 @@ describe('normalize properties', () => {
       );
     });
 
-    it('a permutation of the ids matches test-utils relabelling and can be undone', () => {
-      fc.assert(
+    it('a permutation of the ids matches test-utils relabelling and can be undone', async () => {
+      await fc.assert(
         fc.property(
           arbRich.chain((graph) =>
             arbPermutation(graph.vertexCount).map((order) => [graph, order] as const),
@@ -208,8 +208,8 @@ describe('normalize properties', () => {
       );
     });
 
-    it('rejects a renaming that merges two vertices', () => {
-      fc.assert(
+    it('rejects a renaming that merges two vertices', async () => {
+      await fc.assert(
         fc.property(arbGraph({ minN: 2 }), (graph) => {
           expect(() => relabel(graph, () => name(0))).toThrow(GraphError);
         }),
@@ -218,8 +218,8 @@ describe('normalize properties', () => {
   });
 
   describe('removeSelfLoops', () => {
-    it('drops exactly the loops, keeps every vertex, and is idempotent', () => {
-      fc.assert(
+    it('drops exactly the loops, keeps every vertex, and is idempotent', async () => {
+      await fc.assert(
         fc.property(arbRich, (graph) => {
           const result = removeSelfLoops(graph);
           const kept = graph.edges().filter(({ source, target }) => source !== target);
@@ -255,8 +255,8 @@ describe('normalize properties', () => {
       { requiredKeys: [] },
     );
 
-    it('reports exactly the violated constraints, in rule order', () => {
-      fc.assert(
+    it('reports exactly the violated constraints, in rule order', async () => {
+      await fc.assert(
         fc.property(arbRich, arbSchema, (graph, schema) => {
           expect(codes(validateGraph(graph, schema))).toEqual(expectedCodes(graph, schema));
         }),
@@ -264,8 +264,8 @@ describe('normalize properties', () => {
       );
     });
 
-    it('names the offending vertices of loops, isolated vertices and bad ids', () => {
-      fc.assert(
+    it('names the offending vertices of loops, isolated vertices and bad ids', async () => {
+      await fc.assert(
         fc.property(arbRich, (graph) => {
           const issues = validateGraph(graph, {
             allowSelfLoops: false,
@@ -302,8 +302,8 @@ describe('normalize properties', () => {
       );
     });
 
-    it('assertValidGraph throws a ValidationError carrying the same issues, exactly when there are some', () => {
-      fc.assert(
+    it('assertValidGraph throws a ValidationError carrying the same issues, exactly when there are some', async () => {
+      await fc.assert(
         fc.property(arbRich, arbSchema, (graph, schema) => {
           const issues = validateGraph(graph, schema);
           const failure = failureOf(() => {
@@ -316,8 +316,8 @@ describe('normalize properties', () => {
       );
     });
 
-    it('does not depend on how the vertices are named, apart from the id pattern', () => {
-      fc.assert(
+    it('does not depend on how the vertices are named, apart from the id pattern', async () => {
+      await fc.assert(
         fc.property(
           arbRich.chain((graph) =>
             arbPermutation(graph.vertexCount).map((order) => [graph, order] as const),

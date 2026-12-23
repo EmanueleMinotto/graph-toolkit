@@ -1,6 +1,6 @@
 import { GraphBuilder, GraphError, vertexId, type Graph } from '@graph-sdk/core';
 import { cycleGraph, gridGraph, pathGraph, starGraph } from '@graph-sdk/generators';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { maxFlow, maxFlowDinic, maximumBipartiteMatching } from './index.js';
 
@@ -23,12 +23,12 @@ const network = (arcs: readonly (readonly [number, number, number])[]): Graph =>
 };
 
 describe('maxFlowDinic', () => {
-  it('agrees with Edmonds–Karp on random networks', () => {
+  it('agrees with Edmonds–Karp on random networks', async () => {
     const arcs = fc.uniqueArray(fc.tuple(fc.nat(5), fc.nat(5), fc.integer({ min: 0, max: 9 })), {
       selector: ([from, to]) => `${from}:${to}`,
     });
 
-    fc.assert(
+    await fc.assert(
       fc.property(arcs, (list) => {
         const graph = network(list.filter(([from, to]) => from !== to));
 

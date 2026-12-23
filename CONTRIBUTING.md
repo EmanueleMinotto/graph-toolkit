@@ -9,9 +9,9 @@
 ## Property-based tests
 
 - Shared arbitraries live in the private `@graph-sdk/test-utils` package (never published): `arbGraph`, `arbConnectedGraph`, `arbDag`, `arbTree`, `arbPermutation`, plus `relabel` for "renaming vertices does not change the result" properties. Graphs are built through `GraphBuilder`, small (n ≤ 8 by default). Add `"@graph-sdk/test-utils": "workspace:*"` and `fast-check` to a package's `devDependencies` to use them (`@graph-sdk/core` tests import the source by relative path to avoid a dependency cycle).
-- Name property files `<area>.properties.test.ts`. Every package's `vitest.config.ts` loads `../test-utils/src/setup.ts`, which sets 100 runs per property, `endOnFailure: false` and a failure message with seed and path. Use `{ ...BRUTE_FORCE }` (200 runs) for properties checked against an exhaustive oracle.
+- Name property files `<area>.properties.test.ts`. Every package's `vitest.config.ts` loads `../test-utils/src/setup.ts`, which sets 100 runs per property, `endOnFailure: false` (failure messages print seed and path). Use `{ ...BRUTE_FORCE }` (200 runs) for properties checked against an exhaustive oracle.
 - Seeds are random on every run, in CI too, so exploration continues. Under Stryker (`STRYKER_MUTATOR_WORKER`) runs drop to 20 and the seed is pinned.
-- Reproduce a failure by pasting the printed values: `fc.assert(property, { seed, path })`.
+- Reproduce a failure by pasting the printed values: `await fc.assert(property, { seed, path })`.
 - Prefer a property over an example when the rule holds for every input (round trips, idempotence, invariants, agreement with a brute-force oracle, renaming vertices); keep an example for a specific edge case or a regression.
 
 ## Docs, benchmarks and releases

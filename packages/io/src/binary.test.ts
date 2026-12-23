@@ -1,6 +1,6 @@
 import { GraphBuilder, vertexId, type Graph } from '@graph-sdk/core';
 import { pathGraph, randomGraph } from '@graph-sdk/generators';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { fromBinary, fromEdgeList, ParseError, toBinary } from './index.js';
 
@@ -29,8 +29,8 @@ describe('binary format', () => {
     expect(summary(fromBinary(toBinary(graph)))).toEqual(summary(graph));
   });
 
-  it('round-trips random graphs, including ones larger than the first buffer', () => {
-    fc.assert(
+  it('round-trips random graphs, including ones larger than the first buffer', async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 0, max: 40 }),
         fc.integer(),

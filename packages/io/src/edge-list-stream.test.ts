@@ -1,6 +1,6 @@
 import type { Graph } from '@graph-sdk/core';
 import { randomGraph } from '@graph-sdk/generators';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   fromEdgeList,
@@ -35,8 +35,8 @@ const summary = (graph: Graph) => ({
 });
 
 describe('toEdgeListLines', () => {
-  it('yields exactly the lines of toEdgeList, lazily', () => {
-    fc.assert(
+  it('yields exactly the lines of toEdgeList, lazily', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 15 }), fc.integer(), (count, seed) => {
         const graph = randomGraph(count, { probability: 0.3, seed });
 
@@ -64,7 +64,7 @@ describe('fromEdgeListStream', () => {
     const expected = summary(fromEdgeList(text));
 
     await fc.assert(
-      fc.asyncProperty(sizes, async (cuts) => {
+      fc.property(sizes, async (cuts) => {
         const chunks = chop(text, cuts);
 
         expect(summary(await fromEdgeListStream(chunks))).toEqual(expected);

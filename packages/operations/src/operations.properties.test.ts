@@ -7,7 +7,7 @@ import {
   relabel,
   type GraphOptions,
 } from '@graph-sdk/test-utils';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   areIsomorphic,
@@ -89,8 +89,8 @@ const bruteIsomorphic = (left: Graph, right: Graph): boolean =>
 
 describe('operations properties', () => {
   describe('isomorphism', () => {
-    it('agrees with trying every vertex permutation', () => {
-      fc.assert(
+    it('agrees with trying every vertex permutation', async () => {
+      await fc.assert(
         fc.property(arbSameKind({ maxN: 6, allowSelfLoops: true }), ([left, right]) => {
           expect(areIsomorphic(left, right)).toBe(bruteIsomorphic(left, right));
         }),
@@ -98,8 +98,8 @@ describe('operations properties', () => {
       );
     });
 
-    it('recognises a relabelled copy and returns an adjacency-preserving bijection', () => {
-      fc.assert(
+    it('recognises a relabelled copy and returns an adjacency-preserving bijection', async () => {
+      await fc.assert(
         fc.property(arbRenamed({ maxN: 7, allowSelfLoops: true }), ([graph, copy]) => {
           const mapping = findGraphIsomorphism(graph, copy);
 
@@ -125,8 +125,8 @@ describe('operations properties', () => {
       edgeCost: fc.integer({ min: 0, max: 3 }),
     });
 
-    it('equals the cheapest relabelling plus the vertices that must be added', () => {
-      fc.assert(
+    it('equals the cheapest relabelling plus the vertices that must be added', async () => {
+      await fc.assert(
         fc.property(arbSameKind({ maxN: 5 }), costs, ([left, right], options) => {
           const size = Math.max(left.vertexCount, right.vertexCount);
           const changes = fewestEdgeChanges(left, right, size);
@@ -140,8 +140,8 @@ describe('operations properties', () => {
       );
     });
 
-    it('is symmetric, zero on renamed copies and zero only between isomorphic graphs', () => {
-      fc.assert(
+    it('is symmetric, zero on renamed copies and zero only between isomorphic graphs', async () => {
+      await fc.assert(
         fc.property(arbSameKind({ maxN: 5 }), ([left, right]) => {
           const distance = graphEditDistance(left, right);
 
@@ -152,8 +152,8 @@ describe('operations properties', () => {
       );
     });
 
-    it('satisfies the triangle inequality', () => {
-      fc.assert(
+    it('satisfies the triangle inequality', async () => {
+      await fc.assert(
         fc.property(
           fc
             .boolean()
@@ -173,8 +173,8 @@ describe('operations properties', () => {
       );
     });
 
-    it('is not changed by renaming vertices', () => {
-      fc.assert(
+    it('is not changed by renaming vertices', async () => {
+      await fc.assert(
         fc.property(arbRenamed({ maxN: 5 }), ([graph, copy]) => {
           expect(graphEditDistance(graph, copy)).toBe(0);
         }),
@@ -183,8 +183,8 @@ describe('operations properties', () => {
   });
 
   describe('set operations', () => {
-    it('complement is an involution on loop-free graphs and partitions the vertex pairs', () => {
-      fc.assert(
+    it('complement is an involution on loop-free graphs and partitions the vertex pairs', async () => {
+      await fc.assert(
         fc.property(arbPlain({}), (graph) => {
           const count = graph.vertexCount;
           const pairs = Math.max(0, (count * (count - 1)) / (graph.directed ? 1 : 2));
@@ -195,16 +195,16 @@ describe('operations properties', () => {
       );
     });
 
-    it('transpose is an involution', () => {
-      fc.assert(
+    it('transpose is an involution', async () => {
+      await fc.assert(
         fc.property(arbPlain({ weighted: true, allowSelfLoops: true }), (graph) => {
           expect(canonical(transpose(transpose(graph)))).toEqual(canonical(graph));
         }),
       );
     });
 
-    it('transpose reverses every arc and keeps the weights', () => {
-      fc.assert(
+    it('transpose reverses every arc and keeps the weights', async () => {
+      await fc.assert(
         fc.property(arbGraph({ directed: true, weighted: true, allowSelfLoops: true }), (graph) => {
           const reversed = transpose(graph);
 
@@ -221,8 +221,8 @@ describe('operations properties', () => {
       );
     });
 
-    it('union and intersection behave like set union and intersection', () => {
-      fc.assert(
+    it('union and intersection behave like set union and intersection', async () => {
+      await fc.assert(
         fc.property(arbSameKind({ weighted: true }), ([left, right]) => {
           const both = union(left, right);
           const common = intersection(left, right);
@@ -247,8 +247,8 @@ describe('operations properties', () => {
       );
     });
 
-    it('inducedSubgraph keeps exactly the edges inside the chosen vertices', () => {
-      fc.assert(
+    it('inducedSubgraph keeps exactly the edges inside the chosen vertices', async () => {
+      await fc.assert(
         fc.property(
           arbPlain({ weighted: true, allowSelfLoops: true }).chain((graph) =>
             fc.tuple(fc.constant(graph), fc.subarray([...graph.vertices()])),
@@ -274,8 +274,8 @@ describe('operations properties', () => {
   });
 
   describe('structure', () => {
-    it('lineGraph has one vertex per edge and the expected number of adjacencies', () => {
-      fc.assert(
+    it('lineGraph has one vertex per edge and the expected number of adjacencies', async () => {
+      await fc.assert(
         fc.property(arbPlain({ maxN: 6 }), (graph) => {
           const line = lineGraph(graph);
           const inDegree = (id: string): number =>
@@ -297,8 +297,8 @@ describe('operations properties', () => {
       );
     });
 
-    it('product sizes follow from the factor sizes', () => {
-      fc.assert(
+    it('product sizes follow from the factor sizes', async () => {
+      await fc.assert(
         fc.property(arbSameKind({ maxN: 4 }), ([left, right]) => {
           const cartesian = cartesianProduct(left, right);
           const tensor = tensorProduct(left, right);
@@ -316,8 +316,8 @@ describe('operations properties', () => {
       );
     });
 
-    it('contracting an edge merges its endpoints', () => {
-      fc.assert(
+    it('contracting an edge merges its endpoints', async () => {
+      await fc.assert(
         fc.property(
           arbGraph({ maxN: 7 })
             .filter((graph) => graph.edgeCount > 0)
@@ -342,8 +342,8 @@ describe('operations properties', () => {
       );
     });
 
-    it('operations commute with renaming vertices, up to isomorphism', () => {
-      fc.assert(
+    it('operations commute with renaming vertices, up to isomorphism', async () => {
+      await fc.assert(
         fc.property(arbRenamed({ maxN: 6 }), ([graph, copy]) => {
           expect(areIsomorphic(complement(graph), complement(copy))).toBe(true);
           expect(areIsomorphic(lineGraph(graph), lineGraph(copy))).toBe(true);

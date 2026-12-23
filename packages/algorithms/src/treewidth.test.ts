@@ -10,7 +10,7 @@ import {
   randomGraph,
   wheelGraph,
 } from '@graph-sdk/generators';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { kCores, treewidth, treewidthUpperBound } from './index.js';
 
@@ -78,8 +78,8 @@ describe('treewidth', () => {
     ).toBe(2);
   });
 
-  it('sits between degeneracy and the min-degree upper bound on random graphs', () => {
-    fc.assert(
+  it('sits between degeneracy and the min-degree upper bound on random graphs', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 1, max: 11 }), fc.integer(), (count, seed) => {
         const graph = randomGraph(count, { probability: 0.35, seed });
         const exact = treewidth(graph);

@@ -6,7 +6,7 @@ import {
   randomGraph,
   starGraph,
 } from '@graph-sdk/generators';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   betweennessCentrality,
@@ -116,8 +116,8 @@ describe('cliques', () => {
     expect(maximalCliques(new GraphBuilder().build())).toEqual([]);
   });
 
-  it('agrees with brute force on small random graphs', () => {
-    fc.assert(
+  it('agrees with brute force on small random graphs', async () => {
+    await fc.assert(
       fc.property(fc.nat(300), (seed) => {
         const graph = randomGraph(7, { probability: 0.5, seed });
         const largest = maximumClique(graph).length;

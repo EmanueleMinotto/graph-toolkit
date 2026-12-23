@@ -184,5 +184,5 @@ describe('Hamiltonian budgets', () => {
 
     expect(() => hamiltonianCycle(hard, { deadline: 0, maxSteps: 5 })).toThrow('budget');
     expect(hamiltonianCycle(bipartiteLike, { deadline: Date.now() + 60_000 })).toHaveLength(1100);
-  });
+  }, 30_000); // Slow when instrumented by Stryker on CI runners.
 });

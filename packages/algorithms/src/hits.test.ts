@@ -1,7 +1,7 @@
 import { GraphBuilder, vertexId } from '@graph-sdk/core';
 import { cycleGraph } from '@graph-sdk/generators';
 import { arbGraph, buildGraph, name } from '@graph-sdk/test-utils';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { hits } from './index.js';
 
@@ -56,8 +56,8 @@ describe('hits', () => {
     expect(total(authorities)).toBeCloseTo(1, 9);
   });
 
-  it('keeps both vectors non-negative and summing to 1 on any digraph', () => {
-    fc.assert(
+  it('keeps both vectors non-negative and summing to 1 on any digraph', async () => {
+    await fc.assert(
       fc.property(arbGraph({ directed: true, allowSelfLoops: true }), (random) => {
         const { hubs, authorities } = hits(random);
         const all = [...hubs.values(), ...authorities.values()];
@@ -69,8 +69,8 @@ describe('hits', () => {
     );
   });
 
-  it('gives no hub score to a sink and no authority to a source, once there is an edge', () => {
-    fc.assert(
+  it('gives no hub score to a sink and no authority to a source, once there is an edge', async () => {
+    await fc.assert(
       fc.property(
         arbGraph({ directed: true }).filter((random) => random.edgeCount > 0),
         (random) => {

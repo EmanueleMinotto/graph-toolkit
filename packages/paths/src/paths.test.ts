@@ -1,5 +1,5 @@
 import { GraphBuilder, GraphError, vertexId, type Graph } from '@graph-sdk/core';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { bellmanFord, dijkstra, floydWarshall, hasCycle, NegativeCycleError } from './index.js';
 
@@ -78,12 +78,12 @@ describe('shortest paths', () => {
     expect(() => floydWarshall(build(2, [[0, 1, -1]], false))).toThrow(NegativeCycleError);
   });
 
-  it('agrees across all three algorithms on random non-negative graphs', () => {
+  it('agrees across all three algorithms on random non-negative graphs', async () => {
     const arcs = fc.uniqueArray(fc.tuple(fc.nat(5), fc.nat(5), fc.integer({ min: 0, max: 9 })), {
       selector: ([from, to]) => `${from}:${to}`,
     });
 
-    fc.assert(
+    await fc.assert(
       fc.property(arcs, (list) => {
         const graph = build(6, list);
         const all = floydWarshall(graph);

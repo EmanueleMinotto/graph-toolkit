@@ -11,7 +11,7 @@ import {
   relabel,
   type WeightedPair,
 } from '@graph-sdk/test-utils';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   boruvkaMinimumSpanningForest,
@@ -143,8 +143,8 @@ function optimum(graph: Graph, terminals: readonly number[]): number {
 
 describe('trees properties', () => {
   describe('spanning forests', () => {
-    it('Kruskal, Prim and Borůvka all find the lightest spanning forest', () => {
-      fc.assert(
+    it('Kruskal, Prim and Borůvka all find the lightest spanning forest', async () => {
+      await fc.assert(
         fc.property(arbUndirected, (graph) => {
           const wanted = bestForest(graph);
 
@@ -175,8 +175,8 @@ describe('trees properties', () => {
       );
     });
 
-    it('isForest and isTree agree with a union-find count, on random graphs and on edited trees', () => {
-      fc.assert(
+    it('isForest and isTree agree with a union-find count, on random graphs and on edited trees', async () => {
+      await fc.assert(
         fc.property(arbGraph({ maxN: 6, allowSelfLoops: true }), (graph) => {
           const { count, acyclic } = components(
             graph.vertexCount,
@@ -188,7 +188,7 @@ describe('trees properties', () => {
         }),
       );
 
-      fc.assert(
+      await fc.assert(
         fc.property(arbTreeOf(3), (tree) => {
           const pairs = tree
             .edges()
@@ -211,8 +211,8 @@ describe('trees properties', () => {
   });
 
   describe('Prüfer codes', () => {
-    it('round-trip a tree and give each vertex degree − 1 occurrences', () => {
-      fc.assert(
+    it('round-trip a tree and give each vertex degree − 1 occurrences', async () => {
+      await fc.assert(
         fc.property(arbTreeOf(2), (tree) => {
           const code = pruferCode(tree);
           const rebuilt = treeFromPruferCode(tree.vertices(), code);
@@ -231,8 +231,8 @@ describe('trees properties', () => {
       );
     });
 
-    it('every sequence of vertices decodes to a tree with the matching degrees', () => {
-      fc.assert(
+    it('every sequence of vertices decodes to a tree with the matching degrees', async () => {
+      await fc.assert(
         fc.property(
           fc.integer({ min: 2, max: 8 }).chain((n) =>
             fc.tuple(
@@ -263,8 +263,8 @@ describe('trees properties', () => {
   });
 
   describe('RootedTree', () => {
-    it('parents, depths and children are consistent, and the LCA is the deepest shared ancestor', () => {
-      fc.assert(
+    it('parents, depths and children are consistent, and the LCA is the deepest shared ancestor', async () => {
+      await fc.assert(
         fc.property(
           arbTreeOf(1).chain((tree) =>
             fc.tuple(fc.constant(tree), fc.constantFrom(...tree.vertices())),
@@ -309,8 +309,8 @@ describe('trees properties', () => {
       );
     });
 
-    it('the depth of a vertex equals its hop distance from the root in the tree', () => {
-      fc.assert(
+    it('the depth of a vertex equals its hop distance from the root in the tree', async () => {
+      await fc.assert(
         fc.property(
           arbTreeOf(1).chain((tree) =>
             fc.tuple(fc.constant(tree), arbPermutation(tree.vertexCount)),
@@ -333,8 +333,8 @@ describe('trees properties', () => {
       (graph) => fc.tuple(fc.constant(graph), fc.nat(graph.vertexCount - 1)),
     );
 
-    it('the minimum spanning arborescence has the exhaustive optimum and is a valid arborescence', () => {
-      fc.assert(
+    it('the minimum spanning arborescence has the exhaustive optimum and is a valid arborescence', async () => {
+      await fc.assert(
         fc.property(arbNetwork, ([graph, index]) => {
           const root = graph.vertexAt(index);
           const found = minimumSpanningArborescence(graph, root);
@@ -358,8 +358,8 @@ describe('trees properties', () => {
   });
 
   describe('Steiner trees', () => {
-    it('connects the terminals using graph edges, within a factor 2 of the exact optimum', () => {
-      fc.assert(
+    it('connects the terminals using graph edges, within a factor 2 of the exact optimum', async () => {
+      await fc.assert(
         fc.property(
           arbGraph({ weighted: true, minN: 2, maxN: 6 }).chain((graph) =>
             fc.tuple(fc.constant(graph), fc.subarray(range(graph.vertexCount), { minLength: 1 })),
@@ -398,8 +398,8 @@ describe('trees properties', () => {
       );
     });
 
-    it('is not affected by repeating terminals or by renaming vertices', () => {
-      fc.assert(
+    it('is not affected by repeating terminals or by renaming vertices', async () => {
+      await fc.assert(
         fc.property(
           arbGraph({ weighted: true, minN: 2, maxN: 6 }).chain((graph) =>
             fc.tuple(

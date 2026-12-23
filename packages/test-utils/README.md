@@ -51,11 +51,11 @@ Graphs are small on purpose (0 to 8 vertices by default, `maxN` to change it) an
 
 ### Run parameters
 
-| Export          | Notes                                                                                                                                   |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `./setup`       | Applies `globalParameters()` to fast-check: 100 runs, random seed, and a failure message that prints the seed and path to reproduce it. |
-| `BRUTE_FORCE`   | Parameters (200 runs) for properties checked against an exhaustive oracle. Pass as the second argument of `fc.assert`.                  |
-| `UNDER_STRYKER` | `true` inside Stryker's test runners.                                                                                                   |
+| Export          | Notes                                                                                                                                                                |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `./setup`       | Applies `globalParameters()` to fast-check: 100 runs, random seed, and `endOnFailure: false`; fast-check's failure message prints the seed and path to reproduce it. |
+| `BRUTE_FORCE`   | Parameters (200 runs) for properties checked against an exhaustive oracle. Pass as the second argument of `fc.assert`.                                               |
+| `UNDER_STRYKER` | `true` inside Stryker's test runners.                                                                                                                                |
 
 Under Stryker the setup pins the seed and cuts runs to 20, so a mutation run is deterministic and fast. Outside it the seed stays random, so CI keeps exploring new inputs.
 

@@ -8,7 +8,7 @@ import {
   range,
   relabel,
 } from '@graph-sdk/test-utils';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   bipartition,
@@ -62,8 +62,8 @@ function expectValid(graph: Graph, coloring: Coloring): void {
 }
 
 describe('coloring properties', () => {
-  it('greedy, DSATUR and exact colourings are proper and use consecutive colours; greedy and DSATUR stay within Δ + 1', () => {
-    fc.assert(
+  it('greedy, DSATUR and exact colourings are proper and use consecutive colours; greedy and DSATUR stay within Δ + 1', async () => {
+    await fc.assert(
       fc.property(arbSimple, (graph) => {
         for (const coloring of [
           greedyColoring(graph),
@@ -80,8 +80,8 @@ describe('coloring properties', () => {
     );
   });
 
-  it('greedy colouring is proper and within Δ + 1 for every vertex order', () => {
-    fc.assert(
+  it('greedy colouring is proper and within Δ + 1 for every vertex order', async () => {
+    await fc.assert(
       fc.property(
         arbSimple.chain((graph) => fc.tuple(fc.constant(graph), arbPermutation(graph.vertexCount))),
         ([graph, order]) => {
@@ -97,8 +97,8 @@ describe('coloring properties', () => {
     );
   });
 
-  it('the exact colouring uses the chromatic number, never more than the heuristics and invariant under renaming', () => {
-    fc.assert(
+  it('the exact colouring uses the chromatic number, never more than the heuristics and invariant under renaming', async () => {
+    await fc.assert(
       fc.property(
         arbSimple.chain((graph) => fc.tuple(fc.constant(graph), arbPermutation(graph.vertexCount))),
         ([graph, order]) => {
@@ -114,8 +114,8 @@ describe('coloring properties', () => {
     );
   });
 
-  it('DSATUR is exact on bipartite graphs and on cycles', () => {
-    fc.assert(
+  it('DSATUR is exact on bipartite graphs and on cycles', async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 1, max: 4 }),
         fc.integer({ min: 1, max: 4 }),
@@ -137,8 +137,8 @@ describe('coloring properties', () => {
     );
   });
 
-  it('bipartition exists exactly when two colours suffice, and is then a proper 2-colouring', () => {
-    fc.assert(
+  it('bipartition exists exactly when two colours suffice, and is then a proper 2-colouring', async () => {
+    await fc.assert(
       fc.property(arbSimple, (graph) => {
         const two = bipartition(graph);
         const possible = chromaticNumber(graph) <= 2;
@@ -155,8 +155,8 @@ describe('coloring properties', () => {
     );
   });
 
-  it('edge colouring is proper, covers every edge and uses between Δ and 2Δ − 1 colours', () => {
-    fc.assert(
+  it('edge colouring is proper, covers every edge and uses between Δ and 2Δ − 1 colours', async () => {
+    await fc.assert(
       fc.property(arbSimple, (graph) => {
         const colouring = edgeColoring(graph);
         const delta = maxDegree(graph);
@@ -177,8 +177,8 @@ describe('coloring properties', () => {
     );
   });
 
-  it('directed graphs and self-loops are rejected by the greedy colouring', () => {
-    fc.assert(
+  it('directed graphs and self-loops are rejected by the greedy colouring', async () => {
+    await fc.assert(
       fc.property(
         arbGraph({ directed: true, minN: 1, maxN: 4 }),
         fc.integer({ min: 0, max: 3 }),

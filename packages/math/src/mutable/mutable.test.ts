@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { DisjointSet, MinPriorityQueue, mulberry32 } from '../index.js';
 
@@ -7,8 +7,8 @@ describe('MinPriorityQueue', () => {
     expect(new MinPriorityQueue().pop()).toBeUndefined();
   });
 
-  it('pops in non-decreasing priority order', () => {
-    fc.assert(
+  it('pops in non-decreasing priority order', async () => {
+    await fc.assert(
       fc.property(fc.array(fc.double({ noNaN: true })), (priorities) => {
         const queue = new MinPriorityQueue();
 
