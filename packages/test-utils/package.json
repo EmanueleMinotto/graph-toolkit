@@ -17,6 +17,6 @@
   },
   "dependencies": {
     "@graph-sdk/core": "workspace:*",
-    "fast-check": "^4.11.0"
+    "fast-check": "^5.0.1"
   }
 }
