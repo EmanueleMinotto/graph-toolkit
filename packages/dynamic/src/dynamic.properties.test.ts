@@ -1,6 +1,6 @@
 import { GraphBuilder, type Graph } from '@graph-sdk/core';
 import { arbGraph, arbPermutation, BRUTE_FORCE, relabel } from '@graph-sdk/test-utils';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   applyDiff,
@@ -68,8 +68,8 @@ const sizes = (diff: ReturnType<typeof diffGraphs>) => [
 ];
 
 describe('dynamic properties', () => {
-  it('applying diffGraphs(a, b) to a gives b', () => {
-    fc.assert(
+  it('applying diffGraphs(a, b) to a gives b', async () => {
+    await fc.assert(
       fc.property(arbPair, ([before, after]) => {
         expect(canon(applyDiff(before, diffGraphs(before, after)))).toEqual(canon(after));
       }),
@@ -77,8 +77,8 @@ describe('dynamic properties', () => {
     );
   });
 
-  it('the inverted diff takes b back to a, and inversion is an involution', () => {
-    fc.assert(
+  it('the inverted diff takes b back to a, and inversion is an involution', async () => {
+    await fc.assert(
       fc.property(arbPair, ([before, after]) => {
         const diff = diffGraphs(before, after);
 
@@ -89,8 +89,8 @@ describe('dynamic properties', () => {
     );
   });
 
-  it('diffing in the other direction lists the same changes, mirrored', () => {
-    fc.assert(
+  it('diffing in the other direction lists the same changes, mirrored', async () => {
+    await fc.assert(
       fc.property(arbPair, ([left, right]) => {
         const forward = diffGraphs(left, right);
         const backward = diffGraphs(right, left);
@@ -110,8 +110,8 @@ describe('dynamic properties', () => {
     );
   });
 
-  it('a diff is empty exactly when the graphs are the same', () => {
-    fc.assert(
+  it('a diff is empty exactly when the graphs are the same', async () => {
+    await fc.assert(
       fc.property(arbPair, ([before, after]) => {
         expect(isEmptyDiff(diffGraphs(before, after))).toBe(
           JSON.stringify(canon(before)) === JSON.stringify(canon(after)),
@@ -122,8 +122,8 @@ describe('dynamic properties', () => {
     );
   });
 
-  it('renaming the vertices of both graphs does not change the shape of the diff', () => {
-    fc.assert(
+  it('renaming the vertices of both graphs does not change the shape of the diff', async () => {
+    await fc.assert(
       fc.property(
         arbPair.chain(([before, after]) =>
           arbPermutation(8).map((order) => [before, after, order] as const),
@@ -137,8 +137,8 @@ describe('dynamic properties', () => {
     );
   });
 
-  it('a history undone step by step returns to each earlier graph, and redo returns forward', () => {
-    fc.assert(
+  it('a history undone step by step returns to each earlier graph, and redo returns forward', async () => {
+    await fc.assert(
       fc.property(arbSequence, (graphs) => {
         const [first = graphs[0]!, ...rest] = graphs;
         let history = createHistory(first);
@@ -168,8 +168,8 @@ describe('dynamic properties', () => {
     );
   });
 
-  it('committing after an undo drops the redo branch', () => {
-    fc.assert(
+  it('committing after an undo drops the redo branch', async () => {
+    await fc.assert(
       fc.property(arbPair, ([first, second]) => {
         const stepped = undo(commit(createHistory(first), second));
         const branched = commit(stepped, second);
@@ -181,8 +181,8 @@ describe('dynamic properties', () => {
     );
   });
 
-  it('does not depend on the order or orientation in which a graph was written', () => {
-    fc.assert(
+  it('does not depend on the order or orientation in which a graph was written', async () => {
+    await fc.assert(
       fc.property(arbPair, ([before, after]) => {
         expect(isEmptyDiff(diffGraphs(before, mirrored(before)))).toBe(true);
 

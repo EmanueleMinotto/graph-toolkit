@@ -10,7 +10,7 @@ import {
   type VertexId,
 } from '@graph-sdk/core';
 import { arbGraph, BRUTE_FORCE, canonical } from '@graph-sdk/test-utils';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { filterEdges, selectVertices } from './index.js';
 
@@ -102,8 +102,8 @@ const describeEdges = (edges: readonly Edge[]): string[] =>
 
 describe('query properties', () => {
   describe('VertexQuery', () => {
-    it('within(k) is the set of vertices at most k outgoing hops away', () => {
-      fc.assert(
+    it('within(k) is the set of vertices at most k outgoing hops away', async () => {
+      await fc.assert(
         fc.property(arbSelection, arbHops, ([graph, start], hops) => {
           const reached = selectVertices(graph, start).within(hops).ids();
 
@@ -113,8 +113,8 @@ describe('query properties', () => {
       );
     });
 
-    it('within is monotone, within(0) is the selection and within(a).within(b) = within(a + b)', () => {
-      fc.assert(
+    it('within is monotone, within(0) is the selection and within(a).within(b) = within(a + b)', async () => {
+      await fc.assert(
         fc.property(arbSelection, arbHops, arbHops, ([graph, start], first, second) => {
           const query = selectVertices(graph, start);
           const chained = query.within(first).within(second).ids();
@@ -129,8 +129,8 @@ describe('query properties', () => {
       );
     });
 
-    it('neighbors() are the out-neighbours of the selection, in graph order', () => {
-      fc.assert(
+    it('neighbors() are the out-neighbours of the selection, in graph order', async () => {
+      await fc.assert(
         fc.property(arbSelection, ([graph, start]) => {
           const targets = new Set(
             start.flatMap((id) => graph.neighbors(id).map(({ target }) => target)),
@@ -143,8 +143,8 @@ describe('query properties', () => {
       );
     });
 
-    it('where() composes: chaining equals conjunction, and a predicate and its negation partition the selection', () => {
-      fc.assert(
+    it('where() composes: chaining equals conjunction, and a predicate and its negation partition the selection', async () => {
+      await fc.assert(
         fc.property(
           arbSelection,
           fc.integer({ min: 0, max: 7 }),
@@ -171,8 +171,8 @@ describe('query properties', () => {
       );
     });
 
-    it('withAttribute(key[, value]) keeps vertices with that attribute, comparing values strictly', () => {
-      fc.assert(
+    it('withAttribute(key[, value]) keeps vertices with that attribute, comparing values strictly', async () => {
+      await fc.assert(
         fc.property(arbAttributed, fc.option(arbValue, { nil: undefined }), (graph, value) => {
           const has = (id: VertexId): boolean => Object.hasOwn(graph.vertexAttributes(id), 'color');
           const matching = graph
@@ -188,8 +188,8 @@ describe('query properties', () => {
       );
     });
 
-    it('subgraph() is the induced subgraph, attributes included; selecting everything gives the graph back', () => {
-      fc.assert(
+    it('subgraph() is the induced subgraph, attributes included; selecting everything gives the graph back', async () => {
+      await fc.assert(
         fc.property(arbSelection, ([graph, start]) => {
           const chosen = new Set(start);
           const sub = selectVertices(graph, start).subgraph();
@@ -219,8 +219,8 @@ describe('query properties', () => {
       );
     });
 
-    it('rejects unknown vertices and invalid hop counts', () => {
-      fc.assert(
+    it('rejects unknown vertices and invalid hop counts', async () => {
+      await fc.assert(
         fc.property(
           arbAttributed,
           fc.oneof(
@@ -243,8 +243,8 @@ describe('query properties', () => {
   });
 
   describe('filterEdges', () => {
-    it('keeps every vertex with its attributes and exactly the accepted edges, attributes and weights included', () => {
-      fc.assert(
+    it('keeps every vertex with its attributes and exactly the accepted edges, attributes and weights included', async () => {
+      await fc.assert(
         fc.property(arbAttributed, fc.integer({ min: 1, max: 9 }), (graph, threshold) => {
           const keep = (edge: Edge): boolean => edge.weight >= threshold;
           const result = filterEdges(graph, keep);
@@ -270,8 +270,8 @@ describe('query properties', () => {
       );
     });
 
-    it('keeping everything or nothing, filtering twice, and a predicate with its negation behave like set operations', () => {
-      fc.assert(
+    it('keeping everything or nothing, filtering twice, and a predicate with its negation behave like set operations', async () => {
+      await fc.assert(
         fc.property(arbAttributed, fc.integer({ min: 1, max: 9 }), (graph, threshold) => {
           const heavy = (edge: Edge): boolean => edge.weight >= threshold;
           const light = (edge: Edge): boolean => !heavy(edge);

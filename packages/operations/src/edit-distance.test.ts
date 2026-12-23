@@ -6,7 +6,7 @@ import {
   randomGraph,
   starGraph,
 } from '@graph-sdk/generators';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { graphEditDistance } from './index.js';
 
@@ -82,8 +82,8 @@ describe('graphEditDistance', () => {
     ).toBe(2);
   });
 
-  it('is a symmetric metric on random graphs', () => {
-    fc.assert(
+  it('is a symmetric metric on random graphs', async () => {
+    await fc.assert(
       fc.property(fc.tuple(fc.integer(), fc.integer(), fc.integer()), fc.nat(5), (seeds, size) => {
         const [first, second, third] = seeds.map((seed, index) => random(size + (index % 2), seed));
         const [ab, bc, ac] = [

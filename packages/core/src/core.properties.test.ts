@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { BRUTE_FORCE } from '@graph-sdk/test-utils/runs';
 import { DuplicateError, UnknownEdgeError, UnknownVertexError } from './errors.js';
@@ -215,8 +215,8 @@ function buildFrom({ options, ops }: { options: Options; ops: readonly Op[] }): 
 }
 
 describe('core properties', () => {
-  it('GraphBuilder behaves like a plain list of vertices and edges, errors included', () => {
-    fc.assert(
+  it('GraphBuilder behaves like a plain list of vertices and edges, errors included', async () => {
+    await fc.assert(
       fc.property(arbScript, ({ options, ops }) => {
         const builder = new GraphBuilder(options);
         let state: State = { vertices: [], edges: [] };
@@ -236,8 +236,8 @@ describe('core properties', () => {
     );
   });
 
-  it('keeps the CSR consistent: monotone offsets, in-range targets, one or two arcs per edge', () => {
-    fc.assert(
+  it('keeps the CSR consistent: monotone offsets, in-range targets, one or two arcs per edge', async () => {
+    await fc.assert(
       fc.property(arbScript, (script) => {
         const graph = buildFrom(script);
         const { offsets, targets, weights } = graph.csr;
@@ -258,8 +258,8 @@ describe('core properties', () => {
     );
   });
 
-  it('answers adjacency questions consistently with the edge list', () => {
-    fc.assert(
+  it('answers adjacency questions consistently with the edge list', async () => {
+    await fc.assert(
       fc.property(arbScript, (script) => {
         const graph = buildFrom(script);
         const linking = (from: VertexId, to: VertexId): Edge[] =>
@@ -282,8 +282,8 @@ describe('core properties', () => {
     );
   });
 
-  it('GraphBuilder.from(graph).build() reproduces the graph', () => {
-    fc.assert(
+  it('GraphBuilder.from(graph).build() reproduces the graph', async () => {
+    await fc.assert(
       fc.property(arbScript, (script) => {
         const graph = buildFrom(script);
         const copy = GraphBuilder.from(graph).build();
@@ -296,8 +296,8 @@ describe('core properties', () => {
     );
   });
 
-  it('removing a vertex from a copy drops it and its edges, or fails if it is unknown', () => {
-    fc.assert(
+  it('removing a vertex from a copy drops it and its edges, or fails if it is unknown', async () => {
+    await fc.assert(
       fc.property(arbScript, slot, (script, victim) => {
         const full = buildFrom(script);
         const target = name(victim);
@@ -318,12 +318,12 @@ describe('core properties', () => {
     );
   });
 
-  it('adjacency does not depend on the order edges were added', () => {
+  it('adjacency does not depend on the order edges were added', async () => {
     const arbPairs = fc.uniqueArray(fc.tuple(slot, slot), {
       selector: ([a, b]) => `${String(Math.min(a, b))}:${String(Math.max(a, b))}`,
     });
 
-    fc.assert(
+    await fc.assert(
       fc.property(arbPairs, fc.boolean(), (pairs, directed) => {
         const make = (list: readonly (readonly [number, number])[]): Graph => {
           const builder = new GraphBuilder({ directed });

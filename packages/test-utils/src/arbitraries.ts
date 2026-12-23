@@ -1,5 +1,5 @@
 import { GraphBuilder, vertexId, type Graph, type VertexId } from '@graph-sdk/core';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 
 export interface GraphOptions {
   readonly directed?: boolean;

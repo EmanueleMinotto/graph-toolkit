@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { DuplicateError, GraphBuilder, UnknownVertexError, vertexId } from './index.js';
 
@@ -59,8 +59,8 @@ describe('GraphBuilder', () => {
     expect(() => graph.vertexAt(9)).toThrow(UnknownVertexError);
   });
 
-  it('keeps handshake lemma: sum of degrees = 2E - loops (undirected)', () => {
-    fc.assert(
+  it('keeps handshake lemma: sum of degrees = 2E - loops (undirected)', async () => {
+    await fc.assert(
       fc.property(
         fc.uniqueArray(fc.tuple(fc.nat(7), fc.nat(7)), {
           selector: ([x, y]) => `${Math.min(x, y)}:${Math.max(x, y)}`,

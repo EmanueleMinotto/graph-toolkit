@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   bellmanFord,
@@ -68,8 +68,8 @@ const sortedEdges = (graph: Graph): string[] =>
     .toSorted((a, b) => a.localeCompare(b));
 
 describe('properties', () => {
-  it('Dijkstra and Bellman-Ford agree on non-negative weights', () => {
-    fc.assert(
+  it('Dijkstra and Bellman-Ford agree on non-negative weights', async () => {
+    await fc.assert(
       fc.property(edgeList, (edges) => {
         const graph = weighted(edges, true);
         const [fast, slow] = [dijkstra(graph, name(0)), bellmanFord(graph, name(0))];
@@ -81,8 +81,8 @@ describe('properties', () => {
     );
   });
 
-  it('Johnson and Floyd-Warshall agree', () => {
-    fc.assert(
+  it('Johnson and Floyd-Warshall agree', async () => {
+    await fc.assert(
       fc.property(edgeList, (edges) => {
         const graph = weighted(edges, true);
         const [fast, slow] = [johnson(graph), floydWarshall(graph)];
@@ -96,8 +96,8 @@ describe('properties', () => {
     );
   });
 
-  it('Kruskal, Prim and Borůvka find equally heavy spanning forests', () => {
-    fc.assert(
+  it('Kruskal, Prim and Borůvka find equally heavy spanning forests', async () => {
+    await fc.assert(
       fc.property(edgeList, (edges) => {
         const graph = weighted(edges, false);
         const kruskal = minimumSpanningForest(graph).totalWeight;
@@ -108,8 +108,8 @@ describe('properties', () => {
     );
   });
 
-  it('blossom matching is never smaller than bipartite matching on bipartite graphs', () => {
-    fc.assert(
+  it('blossom matching is never smaller than bipartite matching on bipartite graphs', async () => {
+    await fc.assert(
       fc.property(edgeList, (edges) => {
         const bipartite = edges.map(
           ([from, to, weight]) => [from % 3, 3 + (to % 4), weight] as const,
@@ -121,8 +121,8 @@ describe('properties', () => {
     );
   });
 
-  it('graph6 and GML round-trip any simple undirected graph', () => {
-    fc.assert(
+  it('graph6 and GML round-trip any simple undirected graph', async () => {
+    await fc.assert(
       fc.property(edgeList, (edges) => {
         const graph = weighted(edges, false);
 
@@ -132,8 +132,8 @@ describe('properties', () => {
     );
   });
 
-  it('random graphs are reproducible per seed', () => {
-    fc.assert(
+  it('random graphs are reproducible per seed', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 1000 }), (seed) => {
         const options = { probability: 0.4, seed };
 

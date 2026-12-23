@@ -1,5 +1,5 @@
 import { vertexId, type Graph } from '@graph-sdk/core';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   arbConnectedGraph,
@@ -63,8 +63,8 @@ const hasCycle = (graph: Graph): boolean => {
 };
 
 describe('arbitraries', () => {
-  it('arbGraph honours its options', () => {
-    fc.assert(
+  it('arbGraph honours its options', async () => {
+    await fc.assert(
       fc.property(arbGraph({ directed: true, weighted: true, maxN: 5 }), (graph) => {
         expect(graph.directed).toBe(true);
         expect(graph.vertexCount).toBeLessThanOrEqual(5);
@@ -74,10 +74,10 @@ describe('arbitraries', () => {
     );
   });
 
-  it('arbGraph can produce self-loops and parallel edges when allowed', () => {
+  it('arbGraph can produce self-loops and parallel edges when allowed', async () => {
     const seen = { loop: false, parallel: false };
 
-    fc.assert(
+    await fc.assert(
       fc.property(arbGraph({ allowSelfLoops: true, allowParallelEdges: true }), (graph) => {
         const keys = graph
           .edges()
@@ -94,8 +94,8 @@ describe('arbitraries', () => {
     expect(seen).toEqual({ loop: true, parallel: true });
   });
 
-  it('arbConnectedGraph is connected', () => {
-    fc.assert(
+  it('arbConnectedGraph is connected', async () => {
+    await fc.assert(
       fc.property(arbConnectedGraph({ directed: true }), (graph) => {
         expect(graph.vertexCount).toBeGreaterThanOrEqual(1);
         expect(reachable(graph)).toBe(graph.vertexCount);
@@ -103,16 +103,16 @@ describe('arbitraries', () => {
     );
   });
 
-  it('arbDag is acyclic', () => {
-    fc.assert(
+  it('arbDag is acyclic', async () => {
+    await fc.assert(
       fc.property(arbDag({ weighted: true }), (graph) => {
         expect(hasCycle(graph)).toBe(false);
       }),
     );
   });
 
-  it('arbTree has n - 1 edges and is connected', () => {
-    fc.assert(
+  it('arbTree has n - 1 edges and is connected', async () => {
+    await fc.assert(
       fc.property(arbTree(), (graph) => {
         expect(graph.edgeCount).toBe(graph.vertexCount - 1);
         expect(reachable(graph)).toBe(graph.vertexCount);
@@ -120,8 +120,8 @@ describe('arbitraries', () => {
     );
   });
 
-  it('arbPermutation is a permutation and relabel preserves the shape', () => {
-    fc.assert(
+  it('arbPermutation is a permutation and relabel preserves the shape', async () => {
+    await fc.assert(
       fc.property(
         arbGraph({ directed: true }).chain((graph) =>
           arbPermutation(graph.vertexCount).map((order) => [graph, order] as const),
@@ -136,18 +136,16 @@ describe('arbitraries', () => {
 });
 
 describe('global fast-check setup', () => {
-  it('reports seed and path of a failing property', () => {
+  it('reports seed and path of a failing property', async () => {
     const failing = fc.property(fc.integer(), (n) => n < 1000);
 
-    expect(() => {
-      fc.assert(failing);
-    }).toThrow(/Reproduce with fc\.assert\(property, \{ seed: -?\d+, path: "[\d:]+" \}\)/u);
+    await expect(fc.assert(failing)).rejects.toThrow(/seed: -?\d+, path: "[\d:]+"/u);
   });
 
-  it('uses the default run count', () => {
+  it('uses the default run count', async () => {
     let runs = 0;
 
-    fc.assert(
+    await fc.assert(
       fc.property(fc.integer(), () => {
         runs += 1;
       }),

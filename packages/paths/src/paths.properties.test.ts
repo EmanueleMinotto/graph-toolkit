@@ -8,7 +8,7 @@ import {
   range,
   type WeightedPair,
 } from '@graph-sdk/test-utils';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   aStar,
@@ -108,8 +108,8 @@ const permutations = (items: readonly number[]): number[][] =>
 
 describe('paths properties', () => {
   describe('shortest paths', () => {
-    it('Dijkstra, Bellman–Ford, Floyd–Warshall and Johnson all agree with the oracle', () => {
-      fc.assert(
+    it('Dijkstra, Bellman–Ford, Floyd–Warshall and Johnson all agree with the oracle', async () => {
+      await fc.assert(
         fc.property(arbWeighted, (graph) => {
           const wanted = distances(graph);
           const [fw, jo] = [floydWarshall(graph), johnson(graph)];
@@ -129,8 +129,8 @@ describe('paths properties', () => {
       );
     });
 
-    it('pathTo returns a real path whose cost is the distance, or undefined when unreachable', () => {
-      fc.assert(
+    it('pathTo returns a real path whose cost is the distance, or undefined when unreachable', async () => {
+      await fc.assert(
         fc.property(arbWeighted, (graph) => {
           const [source] = graph.vertices();
           const tree = dijkstra(graph, source!);
@@ -150,8 +150,8 @@ describe('paths properties', () => {
       );
     });
 
-    it('with negative weights on a DAG, DAG shortest paths, Bellman–Ford, Floyd–Warshall and Johnson agree', () => {
-      fc.assert(
+    it('with negative weights on a DAG, DAG shortest paths, Bellman–Ford, Floyd–Warshall and Johnson agree', async () => {
+      await fc.assert(
         fc.property(
           arbDag({ weighted: true, maxN: 6 }),
           fc.integer({ min: 0, max: 8 }),
@@ -173,8 +173,8 @@ describe('paths properties', () => {
       );
     });
 
-    it('a negative cycle is reported by every algorithm that can see it', () => {
-      fc.assert(
+    it('a negative cycle is reported by every algorithm that can see it', async () => {
+      await fc.assert(
         fc.property(
           fc.integer({ min: 2, max: 5 }),
           fc.integer({ min: 1, max: 4 }),
@@ -196,8 +196,8 @@ describe('paths properties', () => {
   });
 
   describe('A* and k shortest paths', () => {
-    it('A* with a zero heuristic finds the Dijkstra distance and a real path', () => {
-      fc.assert(
+    it('A* with a zero heuristic finds the Dijkstra distance and a real path', async () => {
+      await fc.assert(
         fc.property(arbWeighted, fc.nat(5), fc.nat(5), (graph, a, b) => {
           const [source, target] = [name(a % graph.vertexCount), name(b % graph.vertexCount)];
           const found = aStar(graph, { source, target, heuristic: () => 0 });
@@ -214,8 +214,8 @@ describe('paths properties', () => {
       );
     });
 
-    it('A* with the exact remaining distance as heuristic still finds the optimum', () => {
-      fc.assert(
+    it('A* with the exact remaining distance as heuristic still finds the optimum', async () => {
+      await fc.assert(
         fc.property(arbWeighted, fc.nat(5), fc.nat(5), (graph, a, b) => {
           const [source, target] = [name(a % graph.vertexCount), name(b % graph.vertexCount)];
           const exact = (vertex: VertexId): number => dijkstra(graph, vertex).distanceTo(target);
@@ -230,8 +230,8 @@ describe('paths properties', () => {
       );
     });
 
-    it('kShortestPaths returns the cheapest simple paths, in order, matching exhaustive enumeration', () => {
-      fc.assert(
+    it('kShortestPaths returns the cheapest simple paths, in order, matching exhaustive enumeration', async () => {
+      await fc.assert(
         fc.property(
           arbWeighted,
           fc.nat(5),
@@ -259,8 +259,8 @@ describe('paths properties', () => {
   });
 
   describe('cycles and trails', () => {
-    it('hasCycle agrees with repeatedly removing sources (directed) or counting edges per component (undirected)', () => {
-      fc.assert(
+    it('hasCycle agrees with repeatedly removing sources (directed) or counting edges per component (undirected)', async () => {
+      await fc.assert(
         fc.property(arbWeighted, (graph) => {
           const n = graph.vertexCount;
           const loops = graph.edges().some(({ source, target }) => source === target);
@@ -297,16 +297,16 @@ describe('paths properties', () => {
       );
     });
 
-    it('a DAG has no cycle', () => {
-      fc.assert(
+    it('a DAG has no cycle', async () => {
+      await fc.assert(
         fc.property(arbDag({ maxN: 7 }), (dag) => {
           expect(hasCycle(dag)).toBe(false);
         }),
       );
     });
 
-    it('an Eulerian trail uses every edge once, and exists exactly when the odd-degree and connectivity conditions hold', () => {
-      fc.assert(
+    it('an Eulerian trail uses every edge once, and exists exactly when the odd-degree and connectivity conditions hold', async () => {
+      await fc.assert(
         fc.property(arbGraph({ directed: false, minN: 1, maxN: 6 }), (graph) => {
           const trail = eulerianTrail(graph);
           const odd = graph.vertices().filter((id) => graph.degree(id) % 2 === 1).length;
@@ -341,8 +341,8 @@ describe('paths properties', () => {
       );
     });
 
-    it('Hamiltonian paths and cycles exist exactly when some ordering of the vertices follows edges', () => {
-      fc.assert(
+    it('Hamiltonian paths and cycles exist exactly when some ordering of the vertices follows edges', async () => {
+      await fc.assert(
         fc.property(
           arbDirection.chain((directed) => arbGraph({ directed, minN: 1, maxN: 6 })),
           (graph) => {

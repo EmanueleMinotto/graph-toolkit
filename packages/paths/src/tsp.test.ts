@@ -1,7 +1,7 @@
 import { GraphBuilder, GraphError, vertexId, type Graph } from '@graph-sdk/core';
 import { completeGraph, pathGraph } from '@graph-sdk/generators';
 import { arbGraph, BRUTE_FORCE, buildGraph, name, range } from '@graph-sdk/test-utils';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { approximateTravelingSalesman, travelingSalesman } from './index.js';
 
@@ -134,8 +134,8 @@ describe('travelingSalesman', () => {
     expect(travelingSalesman(square(), { signal })?.cost).toBe(4);
   });
 
-  it('matches an exhaustive search on random directed and undirected graphs', () => {
-    fc.assert(
+  it('matches an exhaustive search on random directed and undirected graphs', async () => {
+    await fc.assert(
       fc.property(
         fc.boolean().chain((directed) => arbGraph({ directed, weighted: true, minN: 3, maxN: 6 })),
         (graph) => {
@@ -172,8 +172,8 @@ describe('approximateTravelingSalesman', () => {
     expect(approximateTravelingSalesman(square())?.cost).toBe(4);
   });
 
-  it('returns a valid tour that costs what it claims and never beats the optimum', () => {
-    fc.assert(
+  it('returns a valid tour that costs what it claims and never beats the optimum', async () => {
+    await fc.assert(
       fc.property(arbComplete, (graph) => {
         const result = approximateTravelingSalesman(graph)!;
         const exact = travelingSalesman(graph)!;

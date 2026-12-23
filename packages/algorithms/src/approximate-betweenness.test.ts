@@ -1,12 +1,12 @@
 import { GraphBuilder, GraphError, vertexId } from '@graph-sdk/core';
 import { pathGraph, randomGraph, starGraph } from '@graph-sdk/generators';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { approximateBetweenness, betweennessCentrality } from './index.js';
 
 describe('approximateBetweenness', () => {
-  it('is exact when every vertex is a pivot', () => {
-    fc.assert(
+  it('is exact when every vertex is a pivot', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 1, max: 12 }), fc.integer(), (count, seed) => {
         const graph = randomGraph(count, { probability: 0.4, seed });
 

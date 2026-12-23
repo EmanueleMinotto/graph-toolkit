@@ -1,6 +1,6 @@
 import type { Graph } from '@graph-sdk/core';
 import { BRUTE_FORCE } from '@graph-sdk/test-utils';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   barabasiAlbertGraph,
@@ -86,8 +86,8 @@ const isBipartite = (graph: Graph): boolean => explore(graph).bipartite;
 
 describe('generators properties', () => {
   describe('deterministic families', () => {
-    it('have the textbook vertex and edge counts, directed or not', () => {
-      fc.assert(
+    it('have the textbook vertex and edge counts, directed or not', async () => {
+      await fc.assert(
         fc.property(
           fc.record({
             n: size,
@@ -122,8 +122,8 @@ describe('generators properties', () => {
       );
     });
 
-    it('have the textbook degree sequences', () => {
-      fc.assert(
+    it('have the textbook degree sequences', async () => {
+      await fc.assert(
         fc.property(
           fc.integer({ min: 3, max: 24 }),
           fc.integer({ min: 1, max: 5 }),
@@ -152,8 +152,8 @@ describe('generators properties', () => {
       );
     });
 
-    it('trees are connected with n - 1 edges; cycles, grids and hypercubes are connected too', () => {
-      fc.assert(
+    it('trees are connected with n - 1 edges; cycles, grids and hypercubes are connected too', async () => {
+      await fc.assert(
         fc.property(
           fc.integer({ min: 1, max: 24 }),
           fc.integer({ min: 1, max: 5 }),
@@ -173,8 +173,8 @@ describe('generators properties', () => {
       );
     });
 
-    it('binary trees are heap shaped and grids, hypercubes and complete bipartite graphs are bipartite', () => {
-      fc.assert(
+    it('binary trees are heap shaped and grids, hypercubes and complete bipartite graphs are bipartite', async () => {
+      await fc.assert(
         fc.property(
           fc.integer({ min: 1, max: 24 }),
           fc.integer({ min: 1, max: 5 }),
@@ -195,8 +195,8 @@ describe('generators properties', () => {
       );
     });
 
-    it('directed and undirected variants share their edge endpoints', () => {
-      fc.assert(
+    it('directed and undirected variants share their edge endpoints', async () => {
+      await fc.assert(
         fc.property(fc.integer({ min: 0, max: 12 }), (n) => {
           for (const make of [
             pathGraph,
@@ -214,8 +214,8 @@ describe('generators properties', () => {
   });
 
   describe('random families', () => {
-    it('are deterministic for a given seed and always simple graphs', () => {
-      fc.assert(
+    it('are deterministic for a given seed and always simple graphs', async () => {
+      await fc.assert(
         fc.property(
           fc.record({
             n: size,
@@ -238,8 +238,8 @@ describe('generators properties', () => {
       );
     });
 
-    it('G(n, p) is empty at p = 0 and complete at p = 1', () => {
-      fc.assert(
+    it('G(n, p) is empty at p = 0 and complete at p = 1', async () => {
+      await fc.assert(
         fc.property(size, seed, (n, value) => {
           expect(randomGraph(n, { probability: 0, seed: value }).edgeCount).toBe(0);
 
@@ -250,8 +250,8 @@ describe('generators properties', () => {
       );
     });
 
-    it('G(n, m) has exactly min(m, C(n, 2)) distinct edges', () => {
-      fc.assert(
+    it('G(n, m) has exactly min(m, C(n, 2)) distinct edges', async () => {
+      await fc.assert(
         fc.property(size, fc.integer({ min: 0, max: 400 }), seed, (n, edges, value) => {
           const graph = randomGraphWithEdges(n, { edges, seed: value });
 
@@ -263,8 +263,8 @@ describe('generators properties', () => {
       );
     });
 
-    it('Barabási–Albert graphs have the expected size, are connected and give every vertex at least `attach` links', () => {
-      fc.assert(
+    it('Barabási–Albert graphs have the expected size, are connected and give every vertex at least `attach` links', async () => {
+      await fc.assert(
         fc.property(
           fc.integer({ min: 1, max: 4 }),
           fc.integer({ min: 0, max: 30 }),
@@ -282,8 +282,8 @@ describe('generators properties', () => {
       );
     });
 
-    it('Watts–Strogatz rewiring keeps the edge count and never makes a loop or a repeated edge', () => {
-      fc.assert(
+    it('Watts–Strogatz rewiring keeps the edge count and never makes a loop or a repeated edge', async () => {
+      await fc.assert(
         fc.property(
           fc.record({
             reach: fc.integer({ min: 1, max: 3 }),

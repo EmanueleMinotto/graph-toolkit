@@ -1,6 +1,6 @@
 import { GraphBuilder, vertexId, type Graph } from '@graph-sdk/core';
 import { arbGraph, arbPermutation, BRUTE_FORCE, described, relabel } from '@graph-sdk/test-utils';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   fromAdjacencyCsv,
@@ -109,7 +109,7 @@ const edgeKeys = (graph: Graph): string[] =>
     })
     .toSorted((a, b) => a.localeCompare(b));
 
-const onlyParseErrors = (parse: (text: string) => Graph): fc.IPropertyWithHooks<[string]> =>
+const onlyParseErrors = (parse: (text: string) => Graph): fc.Property<[string]> =>
   fc.property(arbText, (text) => isParseError(failureOf(() => parse(text))));
 
 const arbText = fc.oneof(
@@ -193,8 +193,8 @@ const noisy = (
 
 describe('io properties', () => {
   describe.each(lossless)('$name', ({ write, read }) => {
-    it('round-trips vertices, edges, weights and direction', () => {
-      fc.assert(
+    it('round-trips vertices, edges, weights and direction', async () => {
+      await fc.assert(
         fc.property(arbAny, (graph) => {
           expect(shape(read(write(graph) as never))).toEqual(shape(graph));
         }),
@@ -202,8 +202,8 @@ describe('io properties', () => {
       );
     });
 
-    it('is idempotent: re-serialising a parsed document gives the same document', () => {
-      fc.assert(
+    it('is idempotent: re-serialising a parsed document gives the same document', async () => {
+      await fc.assert(
         fc.property(arbAny, (graph) => {
           const once = write(graph);
 
@@ -214,8 +214,8 @@ describe('io properties', () => {
   });
 
   describe.each(renumbering)('$name (renumbers vertices)', ({ write, read, minN }) => {
-    it('preserves the structure by insertion index', () => {
-      fc.assert(
+    it('preserves the structure by insertion index', async () => {
+      await fc.assert(
         fc.property(
           fc.boolean().chain((directed) => arbGraph({ ...rich, directed, minN })),
           (graph) => {
@@ -226,8 +226,8 @@ describe('io properties', () => {
     });
   });
 
-  it('graph6 and sparse6 round-trip simple undirected graphs', () => {
-    fc.assert(
+  it('graph6 and sparse6 round-trip simple undirected graphs', async () => {
+    await fc.assert(
       fc.property(arbSimpleUndirected, (graph) => {
         expect(indexShape(fromGraph6(toGraph6(graph)))).toEqual(indexShape(graph));
         expect(indexShape(fromSparse6(toSparse6(graph)))).toEqual(indexShape(graph));
@@ -236,8 +236,8 @@ describe('io properties', () => {
     );
   });
 
-  it('edge list keeps every edge (only isolated vertices are lost)', () => {
-    fc.assert(
+  it('edge list keeps every edge (only isolated vertices are lost)', async () => {
+    await fc.assert(
       fc.property(arbAny, (graph) => {
         const back = fromEdgeList(toEdgeList(graph), { isDirected: graph.directed });
         const touched = new Set(graph.edges().flatMap(({ source, target }) => [source, target]));
@@ -249,8 +249,8 @@ describe('io properties', () => {
   });
 
   describe.each(lossless)('$name names', ({ write, read }) => {
-    it('keeps awkward vertex names intact', () => {
-      fc.assert(
+    it('keeps awkward vertex names intact', async () => {
+      await fc.assert(
         fc.property(arbNamedGraph, (graph) => {
           expect(shape(read(write(graph) as never))).toEqual(shape(graph));
         }),
@@ -264,8 +264,8 @@ describe('io properties', () => {
     { name: 'dot', write: toDot, read: fromDot, space: arbInlineSpace },
     { name: 'gml', write: toGml, read: fromGml, space: arbSpace },
   ])('$name whitespace', ({ write, read, space }) => {
-    it('is insensitive to extra whitespace between tokens', () => {
-      fc.assert(
+    it('is insensitive to extra whitespace between tokens', async () => {
+      await fc.assert(
         fc.property(arbAny, fc.array(space, { minLength: 1, maxLength: 5 }), (graph, spaces) => {
           const text = write(graph);
 
@@ -285,8 +285,8 @@ describe('io properties', () => {
     },
     { name: 'pajek', write: toPajek, read: fromPajek, marker: '% ' },
   ])('$name line noise', ({ write, read, marker }) => {
-    it('ignores padding, blank lines, comments and CRLF', () => {
-      fc.assert(
+    it('ignores padding, blank lines, comments and CRLF', async () => {
+      await fc.assert(
         fc.property(arbGraph({ ...rich, minN: 1 }), arbLineNoise, (graph, noise) => {
           const text = write(graph);
 
@@ -296,8 +296,8 @@ describe('io properties', () => {
     });
   });
 
-  it('graph6 and sparse6 round-trip around the 63-vertex size switch and accept their header', () => {
-    fc.assert(
+  it('graph6 and sparse6 round-trip around the 63-vertex size switch and accept their header', async () => {
+    await fc.assert(
       fc.property(arbGraph({ minN: 60, maxN: 66 }), (graph) => {
         const [six, sparse] = [toGraph6(graph), toSparse6(graph)];
 
@@ -311,8 +311,8 @@ describe('io properties', () => {
     // 60-66 vertex graphs are slow on loaded CI runners with coverage on: the default 5s timed out.
   }, 30_000);
 
-  it('adjacency CSV round-trips simple weighted graphs by index', () => {
-    fc.assert(
+  it('adjacency CSV round-trips simple weighted graphs by index', async () => {
+    await fc.assert(
       fc.property(
         fc.boolean().chain((directed) => arbGraph({ directed, weighted: true })),
         (graph) => {
@@ -324,8 +324,8 @@ describe('io properties', () => {
     );
   });
 
-  it('serialising a relabelled graph equals relabelling the parsed original', () => {
-    fc.assert(
+  it('serialising a relabelled graph equals relabelling the parsed original', async () => {
+    await fc.assert(
       fc.property(
         arbAny.chain((graph) =>
           arbPermutation(graph.vertexCount).map((order) => [graph, order] as const),
@@ -357,14 +357,12 @@ describe('io properties', () => {
       ['sparse6', fromSparse6],
     ];
 
-    it.each(parsers)('%s on arbitrary text', (_, parse) => {
-      expect(() => {
-        fc.assert(onlyParseErrors(parse));
-      }).not.toThrow();
+    it.each(parsers)('%s on arbitrary text', async (_, parse) => {
+      await expect(fc.assert(onlyParseErrors(parse))).resolves.toBeUndefined();
     });
 
-    it('binary on arbitrary bytes', () => {
-      fc.assert(
+    it('binary on arbitrary bytes', async () => {
+      await fc.assert(
         fc.property(fc.uint8Array({ maxLength: 40 }), (bytes) => {
           expect(isParseError(failureOf(() => fromBinary(bytes)))).toBe(true);
         }),

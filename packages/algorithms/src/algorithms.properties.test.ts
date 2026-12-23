@@ -10,7 +10,7 @@ import {
   relabel,
   type Pair,
 } from '@graph-sdk/test-utils';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   articulationPoints,
@@ -213,8 +213,8 @@ const arbNetwork = arbSimple({ directed: true, weighted: true, minN: 2 }).chain(
 );
 
 describe('flows and cuts', () => {
-  it('flows need a directed graph', () => {
-    fc.assert(
+  it('flows need a directed graph', async () => {
+    await fc.assert(
       fc.property(arbSimple({ directed: false, minN: 2 }), (graph) => {
         expect(() => maxFlow(graph, name(0), name(1))).toThrow(GraphError);
         expect(() => minCut(graph, name(0), name(1))).toThrow(GraphError);
@@ -222,8 +222,8 @@ describe('flows and cuts', () => {
     );
   });
 
-  it('max flow equals the cheapest cut found by trying every bipartition, for both flow algorithms', () => {
-    fc.assert(
+  it('max flow equals the cheapest cut found by trying every bipartition, for both flow algorithms', async () => {
+    await fc.assert(
       fc.property(arbNetwork, ([graph, from, to]) => {
         const [source, sink] = [name(from), name(to)];
         const wanted = cheapestCut(graph, from, to);
@@ -236,8 +236,8 @@ describe('flows and cuts', () => {
     );
   });
 
-  it('minCut returns a real cut: terminals on their sides, partition of the vertices, value = crossing weight', () => {
-    fc.assert(
+  it('minCut returns a real cut: terminals on their sides, partition of the vertices, value = crossing weight', async () => {
+    await fc.assert(
       fc.property(arbNetwork, ([graph, from, to]) => {
         const cut = minCut(graph, name(from), name(to));
         const onSource = new Set(cut.sourceSide);
@@ -258,8 +258,8 @@ describe('flows and cuts', () => {
     );
   });
 
-  it('globalMinCut equals the lightest of all two-sided partitions and is a real cut', () => {
-    fc.assert(
+  it('globalMinCut equals the lightest of all two-sided partitions and is a real cut', async () => {
+    await fc.assert(
       fc.property(arbSimple({ directed: false, weighted: true, minN: 2 }), (graph) => {
         const cut = globalMinCut(graph);
         const n = graph.vertexCount;
@@ -317,8 +317,8 @@ const arbBipartite = fc
   );
 
 describe('matching', () => {
-  it('maximumMatching finds as many pairs as exhaustive search, using each vertex once and real edges only', () => {
-    fc.assert(
+  it('maximumMatching finds as many pairs as exhaustive search, using each vertex once and real edges only', async () => {
+    await fc.assert(
       fc.property(arbSimple({ directed: false, maxN: 8 }), (graph) => {
         const matching = maximumMatching(graph);
         const vertices = matching.pairs.flat();
@@ -332,8 +332,8 @@ describe('matching', () => {
     );
   });
 
-  it('Hopcroft–Karp agrees with exhaustive search and with the general algorithm on bipartite graphs', () => {
-    fc.assert(
+  it('Hopcroft–Karp agrees with exhaustive search and with the general algorithm on bipartite graphs', async () => {
+    await fc.assert(
       fc.property(arbBipartite, ([graph, left, right]) => {
         const matching = maximumBipartiteMatching(graph);
 
@@ -346,7 +346,7 @@ describe('matching', () => {
     );
   });
 
-  it('the Hungarian method finds the cheapest injective assignment', () => {
+  it('the Hungarian method finds the cheapest injective assignment', async () => {
     const arbCosts = fc
       .tuple(fc.integer({ min: 1, max: 4 }), fc.integer({ min: 0, max: 2 }))
       .chain(([rows, extra]) =>
@@ -374,7 +374,7 @@ describe('matching', () => {
           );
     };
 
-    fc.assert(
+    await fc.assert(
       fc.property(arbCosts, (costs) => {
         const { assignment, cost } = minimumCostAssignment(costs);
 
@@ -390,8 +390,8 @@ describe('matching', () => {
 // --- structure --------------------------------------------------------------------------------------
 
 describe('structure', () => {
-  it('articulation points and bridges agree with deleting each vertex or edge and counting components', () => {
-    fc.assert(
+  it('articulation points and bridges agree with deleting each vertex or edge and counting components', async () => {
+    await fc.assert(
       fc.property(arbSimple({ directed: false, maxN: 8 }), (graph) => {
         const [n, pairs] = [graph.vertexCount, pairsOf(graph)];
         const around = sets(n, pairs);
@@ -433,8 +433,8 @@ describe('structure', () => {
     );
   });
 
-  it('every edge lies in exactly one biconnected component, and shared vertices are articulation points', () => {
-    fc.assert(
+  it('every edge lies in exactly one biconnected component, and shared vertices are articulation points', async () => {
+    await fc.assert(
       fc.property(arbSimple({ directed: false, maxN: 8 }), (graph) => {
         const blocks = biconnectedComponents(graph).map((block) => new Set(block));
         const joints = new Set(articulationPoints(graph));
@@ -452,8 +452,8 @@ describe('structure', () => {
     );
   });
 
-  it('core numbers match repeatedly peeling vertices of too small degree', () => {
-    fc.assert(
+  it('core numbers match repeatedly peeling vertices of too small degree', async () => {
+    await fc.assert(
       fc.property(arbSimple({ directed: false, maxN: 8 }), (graph) => {
         const around = sets(graph.vertexCount, pairsOf(graph));
         const survivors = (k: number): Set<number> => {
@@ -486,8 +486,8 @@ describe('structure', () => {
     );
   });
 
-  it('clustering coefficients are closed triangles over possible ones', () => {
-    fc.assert(
+  it('clustering coefficients are closed triangles over possible ones', async () => {
+    await fc.assert(
       fc.property(arbSimple({ directed: false }), (graph) => {
         const around = sets(graph.vertexCount, pairsOf(graph));
         const scores = clusteringCoefficients(graph);
@@ -503,8 +503,8 @@ describe('structure', () => {
     );
   });
 
-  it('eccentricity, diameter, radius and center match all-pairs hop distances', () => {
-    fc.assert(
+  it('eccentricity, diameter, radius and center match all-pairs hop distances', async () => {
+    await fc.assert(
       fc.property(
         arbDirection.chain((directed) => arbSimple({ directed })),
         (graph) => {
@@ -525,8 +525,8 @@ describe('structure', () => {
     );
   });
 
-  it('transitiveClosure has an arc u → v exactly when v ≠ u is reachable from u', () => {
-    fc.assert(
+  it('transitiveClosure has an arc u → v exactly when v ≠ u is reachable from u', async () => {
+    await fc.assert(
       fc.property(
         arbDirection.chain((directed) => arbSimple({ directed })),
         (graph) => {
@@ -550,8 +550,8 @@ describe('structure', () => {
     );
   });
 
-  it('betweenness over all vertices adds up to Σ (distance − 1) over connected pairs', () => {
-    fc.assert(
+  it('betweenness over all vertices adds up to Σ (distance − 1) over connected pairs', async () => {
+    await fc.assert(
       fc.property(arbSimple({ directed: false }), (graph) => {
         const hops = hopMatrix(graph);
         const interior = range(graph.vertexCount).flatMap((from) =>
@@ -596,8 +596,8 @@ function containsForbidden(graph: Graph): boolean {
 }
 
 describe('planarity, cliques and treewidth', () => {
-  it('isPlanar rejects exactly the six-vertex graphs containing K5, a subdivided K5 or K3,3', () => {
-    fc.assert(
+  it('isPlanar rejects exactly the six-vertex graphs containing K5, a subdivided K5 or K3,3', async () => {
+    await fc.assert(
       fc.property(arbGraph({ minN: 6, maxN: 6 }), (graph) => {
         expect(isPlanar(graph)).toBe(!containsForbidden(graph));
       }),
@@ -605,8 +605,8 @@ describe('planarity, cliques and treewidth', () => {
     );
   });
 
-  it('planarity survives deleting edges and renaming vertices, and obeys the 3n − 6 edge bound', () => {
-    fc.assert(
+  it('planarity survives deleting edges and renaming vertices, and obeys the 3n − 6 edge bound', async () => {
+    await fc.assert(
       fc.property(
         arbSimple({ directed: false, minN: 3, maxN: 8 }).chain((graph) =>
           fc.tuple(
@@ -630,8 +630,8 @@ describe('planarity, cliques and treewidth', () => {
     );
   });
 
-  it('maximalCliques lists exactly the cliques no vertex can extend; maximumClique is a largest one', () => {
-    fc.assert(
+  it('maximalCliques lists exactly the cliques no vertex can extend; maximumClique is a largest one', async () => {
+    await fc.assert(
       fc.property(arbSimple({ directed: false }), (graph) => {
         const around = sets(graph.vertexCount, pairsOf(graph));
         const isClique = (set: readonly number[]): boolean =>
@@ -663,8 +663,8 @@ describe('planarity, cliques and treewidth', () => {
     );
   });
 
-  it('treewidth equals the best elimination order, never exceeds the heuristic bound, and ignores vertex names', () => {
-    fc.assert(
+  it('treewidth equals the best elimination order, never exceeds the heuristic bound, and ignores vertex names', async () => {
+    await fc.assert(
       fc.property(
         arbSimple({ directed: false, maxN: 6 }).chain((graph) =>
           fc.tuple(fc.constant(graph), arbPermutation(graph.vertexCount)),
@@ -688,8 +688,8 @@ describe('planarity, cliques and treewidth', () => {
 // --- ranking and communities -------------------------------------------------------------------------
 
 describe('ranking and communities', () => {
-  it('PageRank is a probability distribution that does not depend on vertex names', () => {
-    fc.assert(
+  it('PageRank is a probability distribution that does not depend on vertex names', async () => {
+    await fc.assert(
       fc.property(
         arbDirection
           .chain((directed) => arbSimple({ directed, minN: 1 }))
@@ -715,8 +715,8 @@ describe('ranking and communities', () => {
     ['leiden', leiden],
   ])(
     '%s gives connected communities numbered by first appearance, deterministically',
-    (_, detect) => {
-      fc.assert(
+    async (_, detect) => {
+      await fc.assert(
         fc.property(
           arbSimple({ directed: false, weighted: true, maxN: 8 }),
           fc.double({ min: 0.2, max: 3, noNaN: true }),
@@ -749,8 +749,8 @@ describe('ranking and communities', () => {
   it.each([
     ['louvain', louvain],
     ['leiden', leiden],
-  ])('%s refuses non-positive resolutions', (_, detect) => {
-    fc.assert(
+  ])('%s refuses non-positive resolutions', async (_, detect) => {
+    await fc.assert(
       fc.property(
         arbSimple({ directed: false }),
         fc.double({ min: -3, max: 0, noNaN: true }),

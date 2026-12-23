@@ -1,6 +1,6 @@
 import { GraphBuilder, GraphError, vertexId, type Graph } from '@graph-sdk/core';
 import { cycleGraph, gridGraph, pathGraph, starGraph } from '@graph-sdk/generators';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   boruvkaMinimumSpanningForest,
@@ -28,12 +28,12 @@ const weighted = (count: number, arcs: readonly (readonly [number, number, numbe
 };
 
 describe('Prim and Borůvka', () => {
-  it('agree with Kruskal on random weighted graphs, including disconnected ones', () => {
+  it('agree with Kruskal on random weighted graphs, including disconnected ones', async () => {
     const arcs = fc.uniqueArray(fc.tuple(fc.nat(6), fc.nat(6), fc.integer({ min: 1, max: 20 })), {
       selector: ([a, b]) => `${Math.min(a, b)}:${Math.max(a, b)}`,
     });
 
-    fc.assert(
+    await fc.assert(
       fc.property(arcs, (list) => {
         const graph = weighted(7, list);
         const expected = minimumSpanningForest(graph).totalWeight;
@@ -103,8 +103,8 @@ describe('Prüfer codes', () => {
     expect(pruferCode(pathGraph(2))).toEqual([]);
   });
 
-  it('round trips random sequences', () => {
-    fc.assert(
+  it('round trips random sequences', async () => {
+    await fc.assert(
       fc.property(fc.array(fc.nat(7), { minLength: 0, maxLength: 6 }), (raw) => {
         const vertices = Array.from({ length: raw.length + 2 }, (_, index) => name(index));
         const code = raw.map((value) => name(value % vertices.length));

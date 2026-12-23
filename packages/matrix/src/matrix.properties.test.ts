@@ -1,6 +1,6 @@
 import type { Graph } from '@graph-sdk/core';
 import { arbGraph, arbPermutation, BRUTE_FORCE, canonical, relabel } from '@graph-sdk/test-utils';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   adjacencyMatrix,
@@ -116,8 +116,8 @@ function walkCounts(graph: Graph, steps: number): number[][] {
 
 describe('matrix properties', () => {
   describe('Matrix', () => {
-    it('multiplication is associative, distributes over powers and has an identity', () => {
-      fc.assert(
+    it('multiplication is associative, distributes over powers and has an identity', async () => {
+      await fc.assert(
         fc.property(
           arbTriple,
           fc.integer({ min: 0, max: 3 }),
@@ -137,8 +137,8 @@ describe('matrix properties', () => {
       );
     });
 
-    it('round-trips through rows and array, and rejects out-of-range access', () => {
-      fc.assert(
+    it('round-trips through rows and array, and rejects out-of-range access', async () => {
+      await fc.assert(
         fc.property(arbSquare, (matrix) => {
           expect(Matrix.fromRows(matrix.toRows()).toRows()).toEqual(matrix.toRows());
           expect(matrix.toArray()).toEqual(Float64Array.from(matrix.toRows().flat()));
@@ -155,8 +155,8 @@ describe('matrix properties', () => {
   });
 
   describe('graph matrices', () => {
-    it('graphFromAdjacency inverts adjacencyMatrix on weighted graphs', () => {
-      fc.assert(
+    it('graphFromAdjacency inverts adjacencyMatrix on weighted graphs', async () => {
+      await fc.assert(
         fc.property(
           fc
             .boolean()
@@ -175,8 +175,8 @@ describe('matrix properties', () => {
       );
     });
 
-    it('A^k counts the walks of length k', () => {
-      fc.assert(
+    it('A^k counts the walks of length k', async () => {
+      await fc.assert(
         fc.property(arbAny, fc.integer({ min: 0, max: 4 }), (graph, steps) => {
           const counted = adjacencyMatrix(graph).power(steps).toRows();
 
@@ -186,8 +186,8 @@ describe('matrix properties', () => {
       );
     });
 
-    it('the Laplacian is symmetric with zero row sums and equals D - A', () => {
-      fc.assert(
+    it('the Laplacian is symmetric with zero row sums and equals D - A', async () => {
+      await fc.assert(
         fc.property(arbUndirected, (graph) => {
           const laplacian = laplacianMatrix(graph, { isWeighted: true }).toRows();
           const adjacency = adjacencyMatrix(graph, { isWeighted: true }).toRows();
@@ -204,8 +204,8 @@ describe('matrix properties', () => {
       );
     });
 
-    it('incidence columns have the expected signs and B·Bᵀ is the Laplacian of the underlying graph', () => {
-      fc.assert(
+    it('incidence columns have the expected signs and B·Bᵀ is the Laplacian of the underlying graph', async () => {
+      await fc.assert(
         fc.property(
           fc.boolean().chain((directed) => arbGraph({ directed, maxN: 6 })),
           (graph) => {
@@ -243,8 +243,8 @@ describe('matrix properties', () => {
   });
 
   describe('spectrum', () => {
-    it('eigenvalues are ascending, sum to the trace and their squares sum to the squared entries', () => {
-      fc.assert(
+    it('eigenvalues are ascending, sum to the trace and their squares sum to the squared entries', async () => {
+      await fc.assert(
         fc.property(arbUndirected, (graph) => {
           const matrix = adjacencyMatrix(graph, { isWeighted: true });
           const values = eigenvalues(matrix);
@@ -262,8 +262,8 @@ describe('matrix properties', () => {
       );
     });
 
-    it('eigenvectors are orthonormal and satisfy A v = λ v', () => {
-      fc.assert(
+    it('eigenvectors are orthonormal and satisfy A v = λ v', async () => {
+      await fc.assert(
         fc.property(arbUndirected, (graph) => {
           const matrix = adjacencyMatrix(graph, { isWeighted: true });
           const { values, vectors } = eigenDecomposition(matrix);
@@ -290,8 +290,8 @@ describe('matrix properties', () => {
       );
     });
 
-    it('the Laplacian has as many zero eigenvalues as the graph has components, and none negative', () => {
-      fc.assert(
+    it('the Laplacian has as many zero eigenvalues as the graph has components, and none negative', async () => {
+      await fc.assert(
         fc.property(arbSimple, (graph) => {
           const values = laplacianSpectrum(graph);
           const zeros = values.filter((value) => Math.abs(value) < EPSILON).length;
@@ -307,8 +307,8 @@ describe('matrix properties', () => {
       );
     });
 
-    it('renaming vertices does not change the spectra', () => {
-      fc.assert(
+    it('renaming vertices does not change the spectra', async () => {
+      await fc.assert(
         fc.property(
           arbUndirected.chain((graph) =>
             arbPermutation(graph.vertexCount).map((order) => [graph, order] as const),
